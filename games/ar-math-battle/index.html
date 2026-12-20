@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <title>AR AI Battle Arena • เปิดกล้อง 2 คน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="arena-root" id="arenaRoot">
+    <!-- Live Webcam Feed Layer -->
+    <video id="cameraVideo" class="camera-video is-mirrored" autoplay playsinline muted></video>
+    <div class="camera-backdrop" aria-hidden="true"></div>
+    <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Center Split Line (Versus / Co-op) -->
+    <div class="split-divider" id="splitDivider" hidden aria-hidden="true"></div>
+
+    <!-- Tracked Wrist Reticles -->
+    <div id="reticleLayer" class="reticle-layer" aria-hidden="true"></div>
+
+    <!-- LOBBY SCREEN -->
+    <section class="overlay-screen" id="lobbyScreen" aria-label="หน้าตั้งค่าก่อนเริ่มเกม">
+      <div class="lobby-card glass">
+        <header class="lobby-head">
+          <a href="../../" class="back-hub-btn">← กลับหน้าฮับ</a>
+          <div class="lobby-head-right">
+            <span class="sync-pill" id="packSyncPill" data-state="loading">กำลังโหลดโจทย์…</span>
+            <button type="button" class="btn-outline btn-sm" id="openPackAdminBtn">⚙ จัดการชุดโจทย์ JSON</button>
+          </div>
+        </header>
+
+        <div class="lobby-title-block">
+          <span class="hero-badge">AR MOTION TRACKING</span>
+          <h1>AR AI Battle Arena</h1>
+          <p>ยืนหน้ากล้องแล้วเอื้อมมือค้างที่คำตอบ <strong>0.8 วินาที</strong> เพื่อยิงพลังใส่คู่ต่อสู้ — หรือแตะ/คลิกบนหน้าจอได้เลย</p>
+        </div>
+
+        <div class="lobby-grid">
+          <!-- Mode selection -->
+          <div class="lobby-panel">
+            <label class="panel-label">1. เลือกโหมดการเล่น</label>
+            <div class="mode-cards" role="radiogroup" aria-label="โหมดการเล่น">
+              <button type="button" class="mode-btn active" data-mode="versus">
+                <span class="mode-icon">⚔️</span>
+                <strong>แข่งกัน 2 คน</strong>
+                <small>ใครถูกก่อนยิงก่อน!</small>
+              </button>
+              <button type="button" class="mode-btn" data-mode="coop">
+                <span class="mode-icon">🤝</span>
+                <strong>ช่วยกันเป็นทีม</strong>
+                <small>เก็บคะแนน & คอมโบร่วม</small>
+              </button>
+              <button type="button" class="mode-btn" data-mode="solo">
+                <span class="mode-icon">🎯</span>
+                <strong>เล่นคนเดียว</strong>
+                <small>ฝึกไว 2 มือก็ได้</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pack selection -->
+          <div class="lobby-panel">
+            <div class="panel-label-row">
+              <label class="panel-label" for="packSelect">2. เลือกชุดโจทย์ (จาก Google Sheets)</label>
+              <button type="button" class="link-btn" id="refreshPacksBtn">รีเฟรช</button>
+            </div>
+            <select id="packSelect" class="field-input"></select>
+            <div class="pack-summary" id="packSummary"></div>
+          </div>
+
+          <!-- Round options -->
+          <div class="lobby-panel lobby-panel-full">
+            <label class="panel-label">3. ตั้งค่ารอบเล่น & กล้อง</label>
+            <div class="options-row">
+              <label class="inline-field" id="hpOptionWrap">
+                <span>หลอดพลัง HP</span>
+                <select id="hpSelect" class="field-input compact-input">
+                  <option value="3">3 ช่อง (เร็ว)</option>
+                  <option value="5" selected>5 ช่อง (มาตรฐาน)</option>
+                  <option value="7">7 ช่อง (มันส์ยาว)</option>
+                </select>
+              </label>
+
+              <label class="inline-field" id="limitOptionWrap" hidden>
+                <span>จำนวนข้อ</span>
+                <select id="questionLimitSelect" class="field-input compact-input">
+                  <option value="5">5 ข้อ</option>
+                  <option value="10" selected>10 ข้อ</option>
+                  <option value="15">15 ข้อ</option>
+                  <option value="0">ทั้งหมดในชุด</option>
+                </select>
+              </label>
+
+              <label class="toggle-chip">
+                <input type="checkbox" id="useCameraToggle" checked>
+                <span>เปิดกล้อง AI จับมือ</span>
+              </label>
+
+              <label class="toggle-chip">
+                <input type="checkbox" id="shuffleQuestionsToggle" checked>
+                <span>สุ่มลำดับข้อ</span>
+              </label>
+
+              <label class="toggle-chip">
+                <input type="checkbox" id="shuffleChoicesToggle" checked>
+                <span>สุ่มตัวเลือก</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <p class="camera-status-note" id="cameraStatusNote" hidden></p>
+
+        <div class="lobby-cta">
+          <button type="button" class="btn-start" id="startGameBtn">
+            <span>▶ เริ่มเกมเลย!</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE GAME HUD -->
+    <section class="hud-layer" id="gameHud" hidden aria-label="หน้าจอการเล่น">
+      <!-- Top Control Bar -->
+      <div class="hud-topbar">
+        <div class="hud-left-cluster">
+          <div class="timer-pill" id="timerPill">
+            <span>⏱</span>
+            <strong id="timerValue">18</strong>
+          </div>
+          <div class="round-pill" id="roundPill">ข้อ 1 / 8</div>
+          <div class="tracking-pill" id="trackingPill">โหมดคลิก/ทัช</div>
+        </div>
+
+        <div class="hud-right-cluster">
+          <button type="button" class="hud-icon-btn" id="mirrorBtn" title="สลับกระจกซ้าย-ขวา (Mirror)">⇆</button>
+          <button type="button" class="hud-icon-btn" id="switchCamBtn" title="สลับกล้อง" hidden>📷</button>
+          <button type="button" class="hud-icon-btn" id="skeletonBtn" title="ซ่อน/แสดงเส้นโครงร่าง AI">🦴</button>
+          <button type="button" class="hud-icon-btn" id="muteBtn" title="เปิด/ปิดเสียง">🔊</button>
+          <button type="button" class="hud-icon-btn" id="fullscreenBtn" title="เต็มจอ">⛶</button>
+          <button type="button" class="hud-icon-btn" id="pauseBtn" title="พักเกม">⏸</button>
+          <button type="button" class="hud-icon-btn" id="exitToLobbyBtn" title="กลับหน้าเลือกเกม">⌂</button>
+        </div>
+      </div>
+
+      <!-- Question Banner -->
+      <div class="question-zone">
+        <div class="data-strip" id="dataStrip" hidden></div>
+        <div class="question-image-wrap" id="questionImageWrap" hidden>
+          <img id="questionImage" alt="ภาพประกอบโจทย์">
+        </div>
+        <div class="prompt-card" id="promptCard">
+          <span class="prompt-tag" id="promptSubjectTag">คำถาม</span>
+          <h2 id="promptText">กำลังเตรียมโจทย์…</h2>
+        </div>
+      </div>
+
+      <!-- Choice Columns (Left = P1, Right = P2) -->
+      <div class="choice-column choice-left" id="p1Choices" aria-label="ตัวเลือกผู้เล่น 1"></div>
+      <div class="choice-column choice-right" id="p2Choices" aria-label="ตัวเลือกผู้เล่น 2"></div>
+
+      <!-- Feedback Banner between questions -->
+      <div class="feedback-overlay" id="feedbackOverlay" hidden>
+        <div class="feedback-card" id="feedbackCard">
+          <div class="feedback-title" id="feedbackTitle">ถูกต้อง!</div>
+          <div class="feedback-sub" id="feedbackSub"></div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="pause-overlay" id="pauseOverlay" hidden>
+        <div class="glass pause-card">
+          <h2>พักเกมชั่วคราว</h2>
+          <div class="pause-actions">
+            <button type="button" class="btn-start" id="resumeBtn">▶ เล่นต่อ</button>
+            <button type="button" class="btn-outline" id="pauseExitBtn">กลับหน้าเลือกโจทย์</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Battle HUD -->
+      <div class="hud-bottom" id="hudBottomVersus">
+        <div class="fighter-hud p1-hud">
+          <div class="turret-badge p1-turret" id="p1Turret" aria-hidden="true">
+            <svg viewBox="0 0 80 56" width="66" height="46">
+              <defs>
+                <linearGradient id="p1g" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#6366f1"/>
+                </linearGradient>
+              </defs>
+              <rect x="8" y="34" width="48" height="16" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+              <path d="M18 34 L26 16 L46 16 L52 34 Z" fill="url(#p1g)"/>
+              <rect x="44" y="21" width="30" height="8" rx="4" fill="#e0f2fe"/>
+              <circle cx="34" cy="25" r="5" fill="#fff"/>
+            </svg>
+          </div>
+          <div class="hp-wrap">
+            <div class="hp-label"><span>ผู้เล่น 1 (ซ้าย)</span><strong id="p1ScoreText">0 pts</strong></div>
+            <div class="hp-segments" id="p1HpBar"></div>
+          </div>
+        </div>
+
+        <div class="vs-core">VS</div>
+
+        <div class="fighter-hud p2-hud">
+          <div class="hp-wrap">
+            <div class="hp-label"><strong id="p2ScoreText">0 pts</strong><span>ผู้เล่น 2 (ขวา)</span></div>
+            <div class="hp-segments hp-right" id="p2HpBar"></div>
+          </div>
+          <div class="turret-badge p2-turret" id="p2Turret" aria-hidden="true">
+            <svg viewBox="0 0 80 56" width="66" height="46">
+              <defs>
+                <linearGradient id="p2g" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ec4899"/>
+                  <stop offset="100%" stop-color="#8b5cf6"/>
+                </linearGradient>
+              </defs>
+              <rect x="24" y="34" width="48" height="16" rx="8" fill="#0f172a" stroke="#f472b6" stroke-width="2.5"/>
+              <path d="M28 34 L34 16 L54 16 L62 34 Z" fill="url(#p2g)"/>
+              <rect x="6" y="21" width="30" height="8" rx="4" fill="#fce7f3"/>
+              <circle cx="46" cy="25" r="5" fill="#fff"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Score HUD (Co-op / Solo) -->
+      <div class="hud-bottom hud-bottom-score" id="hudBottomScore" hidden>
+        <div class="score-chip">
+          <span id="scoreModeLabel">คะแนนทีม</span>
+          <strong id="teamScoreValue">0</strong>
+        </div>
+        <div class="score-chip combo-chip">
+          <span>คอมโบ</span>
+          <strong id="teamComboValue">×0</strong>
+        </div>
+        <div class="score-chip">
+          <span>ตอบถูก</span>
+          <strong id="teamCorrectValue">0 / 0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section class="overlay-screen" id="resultScreen" hidden aria-label="สรุปผลเกม">
+      <div class="glass result-card">
+        <div class="result-trophy" id="resultTrophy">🏆</div>
+        <h2 id="resultHeadline">จบเกมแล้ว!</h2>
+        <p class="result-sub" id="resultSub"></p>
+        <div class="result-stats" id="resultStats"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-start" id="playAgainBtn">↻ เล่นอีกครั้ง</button>
+          <button type="button" class="btn-outline" id="resultLobbyBtn">เปลี่ยนชุดโจทย์ / โหมด</button>
+          <a href="../../" class="btn-outline">← กลับหน้าฮับ</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADMIN: JSON Question Pack Manager Dialog -->
+  <dialog id="packAdminDialog" class="modal glass-modal" closedby="closerequest" aria-labelledby="packAdminTitle">
+    <div class="modal-head">
+      <h1 id="packAdminTitle" class="modal-title">จัดการชุดโจทย์ JSON (Google Sheets)</h1>
+      <button type="button" class="modal-close" data-close-dialog="packAdminDialog" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+
+    <!-- Login View -->
+    <div class="modal-body" id="adminLoginView">
+      <p class="muted" id="adminLoginHint">
+        ใช้รหัสผ่านแอดมินกลางชุดเดียวกับหน้าฮับ (แท็บ <code>Admin</code> ใน Google Sheets) เพื่ออัปโหลดหรือลบชุดโจทย์ในแท็บ <code>QuestionPacks</code>
+      </p>
+      <form id="adminLoginForm" class="stack-form">
+        <label class="field">
+          <span>รหัสผ่านแอดมิน</span>
+          <input type="password" id="adminPasswordInput" class="field-input" required placeholder="กรอกรหัสผ่านแอดมิน" autocomplete="current-password">
+        </label>
+        <p class="form-error" id="adminLoginError" hidden></p>
+        <button type="submit" class="btn-start btn-full" id="adminLoginSubmit">เข้าสู่ระบบแอดมิน</button>
+      </form>
+    </div>
+
+    <!-- Authenticated Workspace -->
+    <div class="modal-body" id="adminWorkspaceView" hidden>
+      <div class="admin-bar">
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" data-pack-tab="upload">อัปโหลด JSON</button>
+          <button type="button" class="tab-btn" role="tab" data-pack-tab="list">ชุดโจทย์ทั้งหมด</button>
+        </div>
+        <div class="admin-bar-actions">
+          <button type="button" class="btn-outline btn-sm" id="downloadTemplateBtn">⬇ เทมเพลต JSON</button>
+          <button type="button" class="btn-outline btn-sm danger-text" id="adminLogoutBtn">ออก</button>
+        </div>
+      </div>
+
+      <!-- Tab: Upload JSON -->
+      <div id="packTabUpload" class="stack-form">
+        <label class="dropzone" id="jsonDropzone">
+          <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
+          <span class="dropzone-icon">📂</span>
+          <strong>คลิกเลือกไฟล์ .json หรือลากมาวางที่นี่</strong>
+          <small>รองรับทุกวิชา ทุกระดับชั้น • 2–4 ตัวเลือกต่อข้อ • สูงสุด 45,000 ตัวอักษร/ชุด</small>
+        </label>
+
+        <div id="packPreviewBox" class="preview-box" hidden>
+          <div class="preview-head">
+            <div>
+              <h3 id="previewTitle">-</h3>
+              <p class="muted" id="previewMeta">-</p>
+            </div>
+            <span class="size-badge" id="previewSizeBadge">0 chars</span>
+          </div>
+          <div class="preview-list" id="previewQuestions"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline btn-sm" id="clearPreviewBtn">ล้างไฟล์</button>
+            <button type="button" class="btn-start btn-sm" id="uploadPackBtn">บันทึกขึ้น Google Sheets</button>
+          </div>
+        </div>
+
+        <p class="form-error" id="uploadErrorBox" hidden></p>
+      </div>
+
+      <!-- Tab: Manage Packs -->
+      <div id="packTabList" hidden>
+        <div class="pack-admin-list" id="packAdminList"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
