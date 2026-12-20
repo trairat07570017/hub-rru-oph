@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <title>AI ทายใจเลขบัตร 13 หลัก • Open House AI Game Hub</title>
+  <meta name="description" content="เกมมายากลคณิตศาสตร์ ทายเลขบัตรประชาชนไทยที่หายไป 1 หลักจากอีก 12 หลัก ประมวลผลในเครื่อง 100% ไม่ส่งข้อมูลออก">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Ambient Neural Background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+  <div class="spark-layer" id="sparkLayer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Utility Bar -->
+    <header class="topbar">
+      <a href="../../" class="back-hub-btn">← กลับหน้าฮับ</a>
+
+      <div class="topbar-actions">
+        <span class="privacy-pill" title="ไม่มีการส่งเลขไปยังเซิร์ฟเวอร์ และไม่บันทึกลงเครื่อง">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span>ประมวลผลในเครื่อง 100%</span>
+        </span>
+
+        <button type="button" class="icon-btn" id="eyeToggleBtn" aria-label="ซ่อนหรือแสดงตัวเลข" title="ซ่อน/แสดงตัวเลขบนจอ">
+          <svg class="icon-eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg class="icon-eye-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+            <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="soundToggleBtn" aria-label="เปิดหรือปิดเสียง" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Stage -->
+    <main class="stage">
+      <section class="hero-copy">
+        <span class="hero-badge">HOLOGRAPHIC MATH MAGIC</span>
+        <h1>AI ทายใจเลขบัตร 13 หลัก</h1>
+        <p class="hero-subtitle">พิมพ์หรือกดตัวเลขมา <strong>12 หลัก</strong> เว้นว่างไว้ 1 ช่องไหนก็ได้ เดี๋ยว AI จะอ่านใจเลขที่หายไปให้ดู!</p>
+      </section>
+
+      <!-- Idle Auto-Clear Privacy Warning Banner -->
+      <div class="idle-banner" id="idleBanner" role="status" aria-live="polite" hidden>
+        <span>🛡️ จะล้างตัวเลขอัตโนมัติเพื่อความเป็นส่วนตัวในอีก <strong id="idleCountdown">15</strong> วินาที</span>
+        <button type="button" class="idle-keep-btn" id="idleKeepBtn">ยังไม่เสร็จ</button>
+      </div>
+
+      <!-- Main Hologram Card -->
+      <section class="holo-card" id="holoCard" aria-label="กระดานกรอกเลข 13 หลัก">
+        <div class="scan-beam" id="scanBeam" aria-hidden="true"></div>
+
+        <div class="card-meta-row">
+          <span class="mode-chip" id="inputModeChip" data-kind="custom">โหมดกรอกเอง</span>
+          <span class="slot-hint" id="slotHint" aria-live="polite">กรอกเลขอีก 12 หลัก</span>
+        </div>
+
+        <!-- 13-slot interactive Thai ID Board (X-XXXX-XXXXX-XX-X) -->
+        <div class="id-board" id="idBoard" role="group" aria-label="ช่องตัวเลขบัตรประชาชน 13 หลัก"></div>
+
+        <!-- Live helper line -->
+        <p class="board-helper" id="boardHelper">
+          แตะช่องไหนก็ได้เพื่อแก้ไข • กด <kbd>?</kbd> หรือปุ่ม <strong>เว้นว่าง</strong> เพื่อซ่อนหลักนั้น • วาง (Paste) เลข 12–13 หลักได้
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="action-row" id="actionRow">
+          <button type="button" class="btn-primary" id="predictBtn" disabled>
+            <span class="btn-glow" aria-hidden="true"></span>
+            <span class="btn-label">🔮 ให้ AI ทาย!</span>
+          </button>
+          <button type="button" class="btn-secondary" id="demoBtn">
+            🎲 สุ่มเลขจำลอง
+          </button>
+          <button type="button" class="btn-ghost" id="clearBtn">
+            🗑️ ล้างเลข
+          </button>
+        </div>
+
+        <!-- Scanning Status Panel -->
+        <section class="scan-panel" id="scanPanel" aria-live="polite" hidden>
+          <div class="scan-orb">
+            <span class="scan-spinner-digit" id="scanSpinnerDigit">?</span>
+          </div>
+          <p class="scan-status-text" id="scanStatusText">กำลังสแกนโครงสร้าง 12 หลัก…</p>
+          <div class="scan-progress"><div class="scan-progress-bar" id="scanProgressBar"></div></div>
+        </section>
+
+        <!-- Reveal Result Panel -->
+        <section class="reveal-panel" id="revealPanel" aria-live="polite" hidden>
+          <div class="reveal-badge" id="revealBadge">ผลลัพธ์จาก AI</div>
+          <div class="reveal-visual" id="revealVisual"></div>
+          <h2 class="reveal-title" id="revealTitle"></h2>
+          <p class="reveal-desc" id="revealDesc"></p>
+
+          <!-- Feedback reaction row (exact / ambiguous) -->
+          <div class="feedback-row" id="feedbackRow" hidden>
+            <button type="button" class="btn-feedback btn-hit" id="hitBtn">ตรงเป๊ะ! 🤯</button>
+            <button type="button" class="btn-feedback btn-miss" id="missBtn">ไม่ตรงแฮะ 😅</button>
+          </div>
+          <p class="feedback-response" id="feedbackResponse" hidden></p>
+
+          <!-- Reveal action buttons -->
+          <div class="reveal-actions">
+            <button type="button" class="btn-secret" id="openSecretBtn">
+              🔍 เปิดเผยความลับ (mod 11)
+            </button>
+            <button type="button" class="btn-secondary" id="swapMaskBtn">
+              🔀 ลองซ่อนหลักอื่น
+            </button>
+            <button type="button" class="btn-ghost" id="playAgainBtn">
+              🔄 เล่นอีกรอบ
+            </button>
+          </div>
+        </section>
+
+        <!-- Touch-Friendly Numeric Keypad -->
+        <section class="keypad-wrap" id="keypadWrap" aria-label="แป้นตัวเลข">
+          <div class="keypad">
+            <button type="button" class="key-btn" data-key="1">1</button>
+            <button type="button" class="key-btn" data-key="2">2</button>
+            <button type="button" class="key-btn" data-key="3">3</button>
+            <button type="button" class="key-btn" data-key="4">4</button>
+            <button type="button" class="key-btn" data-key="5">5</button>
+            <button type="button" class="key-btn" data-key="6">6</button>
+            <button type="button" class="key-btn" data-key="7">7</button>
+            <button type="button" class="key-btn" data-key="8">8</button>
+            <button type="button" class="key-btn" data-key="9">9</button>
+            <button type="button" class="key-btn key-special" data-action="blank" title="เว้นว่างช่องที่เลือก">เว้นว่าง (?)</button>
+            <button type="button" class="key-btn" data-key="0">0</button>
+            <button type="button" class="key-btn key-special" data-action="backspace" aria-label="ลบตัวเลข">⌫</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- Subtle Privacy Footer Note -->
+      <footer class="stage-footer">
+        <p>ไม่มีการเชื่อมต่ออินเทอร์เน็ตหรือส่งตัวเลขออกจากหน้านี้ • สามารถกด <strong>สุ่มเลขจำลอง</strong> เพื่อทดลองเล่นโดยไม่ต้องใช้เลขบัตรจริง</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Secret Formula Modal (mod 11 Breakdown) -->
+  <dialog class="secret-dialog" id="secretDialog" aria-labelledby="secretDialogTitle">
+    <div class="dialog-inner">
+      <header class="dialog-head">
+        <div>
+          <span class="hero-badge badge-violet">BEHIND THE MAGIC</span>
+          <h2 id="secretDialogTitle">ความลับของสูตร mod 11</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeSecretBtn" aria-label="ปิดหน้าต่าง">✕</button>
+      </header>
+
+      <div class="dialog-body" id="secretDialogBody"></div>
+
+      <footer class="dialog-foot">
+        <button type="button" class="btn-primary btn-sm" id="closeSecretFooterBtn">เข้าใจแล้ว!</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

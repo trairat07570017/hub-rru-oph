@@ -24,6 +24,20 @@
       "updatedAt": ""
     },
     {
+      "id": "id-mind-reader",
+      "title": "AI ทายใจเลขบัตร 13 หลัก",
+      "url": "./games/id-mind-reader/",
+      "description": "กรอกเลขบัตร 12 หลัก เว้นว่างไว้ 1 ช่องไหนก็ได้ แล้วให้ AI ทายเลขที่หายไปพร้อมเปิดเผยความลับสูตรคณิต mod 11 (ประมวลผลในเครื่อง 100%)",
+      "coverUrl": "",
+      "icon": "🔮",
+      "categories": ["AI", "คณิตศาสตร์", "ตรรกะ", "มือถือ"],
+      "gradeLevel": "ทุกระดับชั้น",
+      "status": "active",
+      "featured": true,
+      "order": 2,
+      "updatedAt": ""
+    },
+    {
       "id": "ai-prompt-quest",
       "title": "AI Prompt Quest ภารกิจสั่งงานเอไอ",
       "url": "./games/ai-prompt-quest/",
@@ -34,7 +48,7 @@
       "gradeLevel": "ม.1 - ม.6",
       "status": "coming_soon",
       "featured": true,
-      "order": 2,
+      "order": 3,
       "updatedAt": ""
     },
     {
@@ -48,7 +62,7 @@
       "gradeLevel": "ทุกคน",
       "status": "active",
       "featured": false,
-      "order": 3,
+      "order": 4,
       "updatedAt": ""
     },
     {
@@ -62,7 +76,7 @@
       "gradeLevel": "ทุกคน",
       "status": "coming_soon",
       "featured": false,
-      "order": 4,
+      "order": 5,
       "updatedAt": ""
     }
   ]

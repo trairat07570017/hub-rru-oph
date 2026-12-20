@@ -57,3 +57,25 @@ _Avoid_: Dwell click, auto-click
 **Arena Theme (ธีมสนามประลอง)**:
 ชุดภาพลักษณ์และบรรยากาศการต่อสู้ในเกมที่ผู้เล่นเลือกสลับได้ ครอบคลุมตัวละครฝั่งซ้าย–ขวา ลักษณะกระสุน/ลำแสง เอฟเฟกต์ระเบิด โทนสี และเสียงประกอบ เช่น `mages`, `dragons`, `mecha`, `celestial`
 _Avoid_: Tank skin, background mode
+
+## ID Mind Reader Game
+
+**Masked Position (หลักที่ซ่อน)**:
+ตำแหน่ง 1 ใน 13 หลักของเลขบัตรประชาชนที่ **ผู้เข้าร่วมงาน** เว้นว่างไว้เพื่อให้เกมทาย
+_Avoid_: Blank field, missing slot, unknown x
+
+**Check Digit (เลขตรวจสอบ)**:
+หลักที่ 13 ของเลขบัตรประชาชนไทย ซึ่งได้จากเศษ mod 11 ของผลรวมถ่วงน้ำหนักของหลักที่ 1–12
+_Avoid_: Last digit, checksum code, suffix
+
+**Blind Spot (จุดบอดของสูตร)**:
+กรณีที่ Masked Position คือหลักที่ 3 ซึ่งมีน้ำหนัก 11 (เท่ากับ 0 เมื่อหารเอาเศษ 11) ทำให้ Check Digit ไม่สามารถบอกข้อมูลใดๆ เกี่ยวกับเลขหลักนี้ได้
+_Avoid_: Bug, unsolvable error, invalid position
+
+**Candidate Set (ชุดคำตอบที่เป็นไปได้)**:
+เซตของตัวเลข 0–9 ทั้งหมดที่ทำให้เลขทั้ง 13 หลักสอดคล้องกับสูตร Check Digit โดยอาจมี 1 ตัว (ทายแม่นยำ), 2 ตัว (กรณี Check Digit เป็น 1 แล้วเศษ 0 กับ 10 ชนกัน), 10 ตัว (เจอ Blind Spot), หรือ 0 ตัว (เลขอีก 12 หลักไม่สอดคล้องตามสูตร)
+_Avoid_: Guess list, prediction array, result
+
+**Demo Number (เลขจำลอง)**:
+เลข 13 หลักที่ระบบสุ่มสร้างขึ้นให้ถูกต้องตามสูตร Check Digit เพื่อให้ **ผู้เข้าร่วมงาน** ทดลองเล่นได้โดยไม่ต้องกรอกเลขบัตรจริง
+_Avoid_: Fake ID, test data, dummy card
