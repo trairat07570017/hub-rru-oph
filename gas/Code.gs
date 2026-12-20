@@ -69,16 +69,42 @@ const DEFAULT_SETTINGS = {
 const SEED_GAMES = [
   {
     id: 'ar-math-motion',
-    title: 'AR Math Battle เปิดกล้อง 2 คน',
+    title: 'AR AI Battle Arena เปิดกล้อง 2 คน',
     url: './games/ar-math-battle/',
-    description: 'เกมคณิตศาสตร์จับความเคลื่อนไหวผ่านเว็บแคม ยืนแข่งกัน 2 คนซ้าย-ขวา เอื้อมมือแตะคำตอบเพื่อยิงพลังใส่คู่ต่อสู้ (อัปโหลดโจทย์ JSON เพิ่มได้ไม่จำกัดชั้น)',
+    description: 'เกมเปิดกล้องจับความเคลื่อนไหว 2 คน เลือกธีมแฟนตาซีได้ 4 แบบ (ศึกจอมเวทย์, มังกรธาตุ, เมคา AI, ผู้พิทักษ์ดวงดาว) และอัปโหลดโจทย์ JSON เพิ่มได้ไม่จำกัดชั้น',
     coverUrl: '',
-    icon: '🎥',
-    categories: 'AR เปิดกล้อง, คณิตศาสตร์, เล่น 2 คน',
+    icon: '⚔️',
+    categories: 'AR เปิดกล้อง, AI, เล่น 2 คน, แฟนตาซี',
     gradeLevel: 'ทุกระดับชั้น',
     status: 'active',
     featured: true,
     order: 1,
+  },
+  {
+    id: 'id-mind-reader',
+    title: 'AI ทายใจเลขบัตร 13 หลัก',
+    url: './games/id-mind-reader/',
+    description: 'กรอกเลขบัตร 12 หลัก เว้นว่างไว้ 1 ช่องไหนก็ได้ แล้วให้ AI ทายเลขที่หายไปพร้อมเปิดเผยความลับสูตรคณิต mod 11 (ประมวลผลในเครื่อง 100%)',
+    coverUrl: '',
+    icon: '🔮',
+    categories: 'AI, คณิตศาสตร์, ตรรกะ, มือถือ',
+    gradeLevel: 'ทุกระดับชั้น',
+    status: 'active',
+    featured: true,
+    order: 2,
+  },
+  {
+    id: 'markov-rps',
+    title: 'AI เป่ายิ้งฉุบดักใจ (Markov Chain)',
+    url: './games/markov-rps/',
+    description: 'ดวลเป่ายิ้งฉุบกับ AI ที่จับแพตเทิร์นคุณด้วยความน่าจะเป็น Markov Chain เปิดกล้องจับท่ามือหรือกดเล่นได้ทันที พร้อมหลักฐาน SHA-256 ยืนยันว่า AI ไม่โกง',
+    coverUrl: '',
+    icon: '✊',
+    categories: 'AI, AR เปิดกล้อง, คณิตศาสตร์, ตรรกะ, มือถือ',
+    gradeLevel: 'ทุกระดับชั้น',
+    status: 'active',
+    featured: true,
+    order: 3,
   },
   {
     id: 'ai-prompt-quest',
@@ -91,7 +117,7 @@ const SEED_GAMES = [
     gradeLevel: 'ม.1 - ม.6',
     status: 'coming_soon',
     featured: true,
-    order: 2,
+    order: 4,
   },
   {
     id: 'math-quiz-arena',
@@ -104,7 +130,7 @@ const SEED_GAMES = [
     gradeLevel: 'ทุกคน',
     status: 'active',
     featured: false,
-    order: 3,
+    order: 5,
   },
   {
     id: 'ai-image-detect',
@@ -117,8 +143,16 @@ const SEED_GAMES = [
     gradeLevel: 'ทุกคน',
     status: 'coming_soon',
     featured: false,
-    order: 4,
+    order: 6,
   },
+];
+
+// Built Internal Games that should be auto-registered ONCE into the live Games sheet.
+// Uses ScriptProperties ('REGISTERED_GAME_IDS') so games deleted/hidden by Admin never resurrect.
+const AUTO_REGISTER_GAMES = [
+  'ar-math-motion',
+  'id-mind-reader',
+  'markov-rps',
 ];
 
 const SEED_PACKS = [
@@ -429,6 +463,7 @@ function doGet(e) {
       });
     }
 
+    ensureAutoRegisteredGames();
     const games = readAllGames().filter((g) => g.status !== 'hidden');
     const settings = readSettings();
 
@@ -667,6 +702,105 @@ function getSheetOrThrow(name) {
     throw new Error('ไม่พบแท็บ "' + name + '" กรุณารันฟังก์ชัน setupSheets() ก่อนใช้งาน');
   }
   return sheet;
+}
+
+function normalizeGameUrlForCompare(url) {
+  return String(url || '')
+    .trim()
+    .replace(/^\.\//, '')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
+/**
+ * Registers newly added Internal Games from AUTO_REGISTER_GAMES into the Games sheet ONCE.
+ * - Fast-path skips lock completely when all IDs are already recorded in ScriptProperties.
+ * - Deduplicates by both id and normalized url so existing manually-added entries are untouched.
+ * - Records each ID once registered so Admin edits, hides, or deletions are never overwritten.
+ */
+function ensureAutoRegisteredGames() {
+  const props = PropertiesService.getScriptProperties();
+  let registered = [];
+  try {
+    const parsed = JSON.parse(props.getProperty('REGISTERED_GAME_IDS') || '[]');
+    registered = Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    registered = [];
+  }
+
+  const pendingIds = AUTO_REGISTER_GAMES.filter((id) => !registered.includes(id));
+  if (pendingIds.length === 0) return;
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return;
+  try {
+    let current = [];
+    try {
+      const parsed = JSON.parse(props.getProperty('REGISTERED_GAME_IDS') || '[]');
+      current = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      current = [];
+    }
+    const stillPending = AUTO_REGISTER_GAMES.filter((id) => !current.includes(id));
+    if (stillPending.length === 0) return;
+
+    const sheet = getSheetOrThrow(SHEET_GAMES);
+    const values = sheet.getDataRange().getValues();
+    const headers = values[0].map((h) => String(h).trim());
+    const idCol = headers.indexOf('id');
+    const urlCol = headers.indexOf('url');
+    const orderCol = headers.indexOf('order');
+
+    const existingIds = new Set();
+    const existingUrls = new Set();
+    let maxOrder = 0;
+
+    for (let r = 1; r < values.length; r++) {
+      const rowId = String(values[r][idCol] || '').trim();
+      const rowUrl = normalizeGameUrlForCompare(values[r][urlCol]);
+      const rowOrder = Number(values[r][orderCol]) || 0;
+      if (rowId) existingIds.add(rowId);
+      if (rowUrl) existingUrls.add(rowUrl);
+      if (rowOrder > maxOrder) maxOrder = rowOrder;
+    }
+
+    const now = new Date().toISOString();
+    const updatedSet = new Set(current);
+
+    for (const targetId of stillPending) {
+      const seed = SEED_GAMES.find((g) => g.id === targetId);
+      if (!seed) continue;
+
+      const seedUrlNorm = normalizeGameUrlForCompare(seed.url);
+      if (!existingIds.has(seed.id) && !existingUrls.has(seedUrlNorm)) {
+        maxOrder += 1;
+        const record = {
+          id: seed.id,
+          title: sanitizeSheetText(seed.title),
+          url: seed.url,
+          description: sanitizeSheetText(seed.description),
+          coverUrl: seed.coverUrl || '',
+          icon: sanitizeSheetText(seed.icon || '🎮'),
+          categories: sanitizeSheetText(seed.categories || ''),
+          gradeLevel: sanitizeSheetText(seed.gradeLevel || 'ทุกคน'),
+          status: seed.status || 'active',
+          featured: Boolean(seed.featured),
+          order: maxOrder,
+          updatedAt: now,
+        };
+        const rowValues = headers.map((h) => (record[h] !== undefined ? record[h] : ''));
+        sheet.appendRow(rowValues);
+        existingIds.add(seed.id);
+        existingUrls.add(seedUrlNorm);
+      }
+
+      updatedSet.add(targetId);
+    }
+
+    props.setProperty('REGISTERED_GAME_IDS', JSON.stringify(Array.from(updatedSet)));
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function readAllGames() {
