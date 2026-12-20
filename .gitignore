@@ -1,0 +1,5 @@
+.DS_Store
+.clasprc.json
+*.log
+.scratch/
+node_modules/

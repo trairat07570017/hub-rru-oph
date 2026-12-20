@@ -1,0 +1,69 @@
+{
+  "settings": {
+    "siteTitle": "Open House • AI Game Hub",
+    "subtitle": "ศูนย์รวมเกมและสื่อการเรียนรู้ยุค AI — เลือกเล่นได้ทั้งหน้าบูธและสแกนผ่านมือถือ",
+    "eventDate": "งานเปิดบ้านวิชาการ • 2569",
+    "schoolName": "กลุ่มสาระฯ และชมรมนวัตกรรม AI",
+    "badgeText": "AI OPEN HOUSE",
+    "logoUrl": "",
+    "footerText": "สร้างสรรค์สื่อการเรียนรู้เพื่ออนาคต • Open House AI Game Hub"
+  },
+  "games": [
+    {
+      "id": "ar-math-motion",
+      "title": "AR Math Battle เปิดกล้อง 2 คน",
+      "url": "./games/ar-math-battle/",
+      "description": "เกมคณิตศาสตร์จับความเคลื่อนไหวผ่านเว็บแคม ยืนแข่งกัน 2 คนซ้าย-ขวา เอื้อมมือแตะคำตอบเพื่อยิงพลังใส่คู่ต่อสู้",
+      "coverUrl": "",
+      "icon": "🎥",
+      "categories": ["AR เปิดกล้อง", "คณิตศาสตร์", "เล่น 2 คน"],
+      "gradeLevel": "ป.4 - ม.2",
+      "status": "coming_soon",
+      "featured": true,
+      "order": 1,
+      "updatedAt": ""
+    },
+    {
+      "id": "ai-prompt-quest",
+      "title": "AI Prompt Quest ภารกิจสั่งงานเอไอ",
+      "url": "./games/ai-prompt-quest/",
+      "description": "ฝึกคิดและเขียนคำสั่ง (Prompt) ให้ AI ทำงานได้ตรงโจทย์ แข่งเก็บคะแนนความแม่นยำภายในเวลาที่กำหนด",
+      "coverUrl": "",
+      "icon": "✨",
+      "categories": ["AI", "ตรรกะ", "เล่นคนเดียว"],
+      "gradeLevel": "ม.1 - ม.6",
+      "status": "coming_soon",
+      "featured": true,
+      "order": 2,
+      "updatedAt": ""
+    },
+    {
+      "id": "math-quiz-arena",
+      "title": "คลังเกมคณิตคิดไว (ตัวอย่างลิงก์ภายนอก)",
+      "url": "https://wordwall.net/th",
+      "description": "ตัวอย่าง External Game ที่เชื่อมต่อไปยังแพลตฟอร์มสื่อการสอนภายนอก สามารถแก้ URL และข้อมูลได้จากหน้าแอดมิน",
+      "coverUrl": "",
+      "icon": "🧮",
+      "categories": ["คณิตศาสตร์", "มือถือ"],
+      "gradeLevel": "ทุกคน",
+      "status": "active",
+      "featured": false,
+      "order": 3,
+      "updatedAt": ""
+    },
+    {
+      "id": "ai-image-detect",
+      "title": "AI vs Human ทายภาพจริงหรือเอไอสร้าง",
+      "url": "./games/ai-vs-human/",
+      "description": "ทดสอบสายตาแยกแยะภาพถ่ายจริงกับภาพที่สร้างจาก Generative AI พร้อมเกร็ดความรู้การรู้เท่าทันสื่อดิจิทัล",
+      "coverUrl": "",
+      "icon": "🤖",
+      "categories": ["AI", "มือถือ", "ช่วยกันเป็นทีม"],
+      "gradeLevel": "ทุกคน",
+      "status": "coming_soon",
+      "featured": false,
+      "order": 4,
+      "updatedAt": ""
+    }
+  ]
+}

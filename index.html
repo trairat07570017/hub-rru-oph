@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <script>
+    try {
+      const saved = localStorage.getItem('openhouse_ai_hub_theme');
+      document.querySelector('meta[name="color-scheme"]').content = saved === 'light' ? 'light' : 'dark';
+    } catch (_) {
+      document.querySelector('meta[name="color-scheme"]').content = 'dark';
+    }
+  </script>
+  <title>Open House • AI Game Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Subtle Neural Background Layer -->
+  <div class="bg-effects" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+  </div>
+
+  <!-- Top Navbar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="./" class="brand" id="brandLink">
+        <span class="brand-mark" id="brandMark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title" id="navTitle">Open House • AI Game Hub</span>
+          <span class="brand-sub" id="navSub">ศูนย์รวมเกมและสื่อการเรียนรู้</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="hubQrBtn" aria-label="แสดง QR Code หน้าฮับหลัก" title="QR หน้าฮับหลัก">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <path d="M14 14h3v3h-3zM20 14v3M14 20h6M20 20h0"/>
+          </svg>
+          <span class="btn-label-desktop">QR หน้าฮับ</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="สลับโหมดสีสว่างหรือมืด" title="สลับ Light / Dark Mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn admin-entry-btn" id="openAdminBtn" aria-label="เปิดหน้าจัดการสำหรับแอดมิน" title="Admin">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-badges">
+        <span class="pill pill-glow" id="heroBadge">AI OPEN HOUSE</span>
+        <span class="pill pill-subtle" id="heroDate">งานเปิดบ้านวิชาการ • 2569</span>
+        <span class="sync-indicator" id="syncIndicator" data-state="loading" title="สถานะการเชื่อมต่อข้อมูล">
+          <span class="sync-dot"></span>
+          <span id="syncText">กำลังโหลด…</span>
+        </span>
+      </div>
+
+      <h1 class="hero-title" id="heroTitle">Open House • AI Game Hub</h1>
+      <p class="hero-subtitle" id="heroSubtitle">
+        ศูนย์รวมเกมและสื่อการเรียนรู้ยุค AI — เลือกเล่นได้ทั้งหน้าบูธและสแกนผ่านมือถือ
+      </p>
+
+      <div class="hero-stats" id="heroStats" aria-label="สรุปจำนวนเกม">
+        <div class="stat-chip">
+          <strong id="statTotal">0</strong>
+          <span>เกมทั้งหมด</span>
+        </div>
+        <div class="stat-chip stat-live">
+          <strong id="statActive">0</strong>
+          <span>เปิดให้เล่น</span>
+        </div>
+        <div class="stat-chip stat-soon">
+          <strong id="statSoon">0</strong>
+          <span>เร็วๆ นี้</span>
+        </div>
+        <div class="stat-chip" id="statSchoolChip">
+          <span id="heroSchool">กลุ่มสาระฯ และชมรมนวัตกรรม AI</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Controls -->
+    <section class="controls-bar glass-panel" aria-label="ค้นหาและกรองเกม">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="ค้นหาชื่อเกม, คำอธิบาย, หรือแท็ก…"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="select-wrap">
+        <label for="gradeFilter" class="sr-only">กรองตามระดับชั้น</label>
+        <select id="gradeFilter" class="filter-select">
+          <option value="all">ทุกระดับชั้น</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-ghost" id="refreshBtn" title="รีเฟรชข้อมูลล่าสุดจาก Google Sheets">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <path d="M21 3v6h-6"/>
+        </svg>
+        <span>รีเฟรช</span>
+      </button>
+
+      <div class="chips-row" id="categoryChips" role="group" aria-label="กรองตามหมวดหมู่"></div>
+    </section>
+
+    <!-- Connection Banner (shown when demo or fallback error) -->
+    <div class="notice-banner" id="noticeBanner" hidden>
+      <span id="noticeText"></span>
+    </div>
+
+    <!-- Featured Games Section -->
+    <section class="games-section" id="featuredSection" hidden aria-labelledby="featuredHeading">
+      <div class="section-head">
+        <h2 class="section-title" id="featuredHeading">
+          <span class="accent-spark">✦</span> เกมไฮไลต์แนะนำ
+        </h2>
+      </div>
+      <div class="games-grid featured-grid" id="featuredGrid"></div>
+    </section>
+
+    <!-- All Games Section -->
+    <section class="games-section" aria-labelledby="allGamesHeading">
+      <div class="section-head">
+        <h2 class="section-title" id="allGamesHeading">เกมและสื่อทั้งหมด</h2>
+        <span class="result-count" id="resultCount">0 รายการ</span>
+      </div>
+      <div class="games-grid" id="gamesGrid"></div>
+      <div class="empty-state glass-panel" id="emptyState" hidden>
+        <div class="empty-icon">🔍</div>
+        <h3>ไม่พบเกมที่ตรงกับการค้นหา</h3>
+        <p>ลองล้างคำค้นหาหรือเปลี่ยนหมวดหมู่เพื่อดูเกมทั้งหมด</p>
+        <button type="button" class="btn-secondary" id="resetFilterBtn">แสดงเกมทั้งหมด</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p id="footerText">สร้างสรรค์สื่อการเรียนรู้เพื่ออนาคต • Open House AI Game Hub</p>
+      <button type="button" class="footer-admin-link" id="footerAdminLink">จัดการเนื้อหา (Admin)</button>
+    </div>
+  </footer>
+
+  <!-- Detail / QR Modal -->
+  <dialog id="qrDialog" class="modal glass-modal" closedby="any" aria-labelledby="qrDialogTitle">
+    <div class="modal-head">
+      <h1 id="qrDialogTitle" class="modal-title">QR Code</h1>
+      <button type="button" class="modal-close" data-close-dialog="qrDialog" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <div class="modal-body qr-modal-body">
+      <p class="qr-subtitle" id="qrDialogSubtitle"></p>
+      <div class="qr-frame">
+        <canvas id="qrCanvas" width="320" height="320" aria-label="QR Code สำหรับสแกน"></canvas>
+      </div>
+      <p class="qr-error" id="qrError" hidden></p>
+      <div class="qr-url-box">
+        <code id="qrUrlText"></code>
+      </div>
+      <div class="qr-meta" id="qrMeta"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="copyQrUrlBtn">คัดลอกลิงก์</button>
+        <button type="button" class="btn-secondary" id="downloadQrBtn">ดาวน์โหลด PNG</button>
+        <a id="qrLaunchBtn" class="btn-primary" href="#" target="_blank" rel="noopener noreferrer">เปิดเล่นเลย →</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Admin Panel Modal -->
+  <dialog id="adminDialog" class="modal glass-modal modal-wide" closedby="closerequest" aria-labelledby="adminDialogTitle">
+    <div class="modal-head">
+      <div class="admin-head-title">
+        <h1 id="adminDialogTitle" class="modal-title">ระบบจัดการแอดมิน</h1>
+        <span class="pill pill-subtle" id="adminStatusPill">Google Sheets Backend</span>
+      </div>
+      <button type="button" class="modal-close" data-close-dialog="adminDialog" aria-label="ปิดหน้าต่างแอดมิน">✕</button>
+    </div>
+
+    <!-- Step 1: Login View -->
+    <div class="modal-body" id="adminLoginView">
+      <div class="login-box">
+        <p class="muted" id="adminSetupHint">
+          กรอกรหัสผ่านแอดมินกลาง (ตรวจสอบฝั่ง Google Apps Script <code>Script Properties</code>) เพื่อเพิ่ม แก้ไข หรือจัดลำดับเกมใน Google Sheets
+        </p>
+        <form id="adminLoginForm" class="stack-form">
+          <label class="field">
+            <span>รหัสผ่านแอดมิน</span>
+            <input type="password" id="adminPasswordInput" class="text-input" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required autofocus>
+          </label>
+          <p class="form-error" id="loginError" hidden></p>
+          <button type="submit" class="btn-primary btn-full" id="loginSubmitBtn">เข้าสู่ระบบแอดมิน</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Step 2: Authenticated Admin Workspace -->
+    <div class="modal-body" id="adminWorkspaceView" hidden>
+      <div class="admin-toolbar">
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-admin-tab="games">รายการเกม</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-admin-tab="settings">ตั้งค่าหน้าฮับ</button>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn-ghost btn-sm" id="adminRefreshBtn">ซิงก์ล่าสุด</button>
+          <button type="button" class="btn-ghost btn-sm danger-text" id="adminLogoutBtn">ออกจากระบบ</button>
+        </div>
+      </div>
+
+      <!-- Tab: Games List -->
+      <div id="adminTabGames" class="admin-tab-panel">
+        <div class="admin-section-bar">
+          <p class="muted" id="adminGamesCount">ทั้งหมด 0 รายการ (รวมรายการที่ซ่อนไว้)</p>
+          <button type="button" class="btn-primary btn-sm" id="addGameBtn">+ เพิ่มเกมใหม่</button>
+        </div>
+        <div class="admin-game-list" id="adminGameList"></div>
+      </div>
+
+      <!-- Tab: Hub Settings -->
+      <div id="adminTabSettings" class="admin-tab-panel" hidden>
+        <form id="settingsForm" class="stack-form">
+          <div class="form-grid-2">
+            <label class="field">
+              <span>ชื่องาน / หัวข้อหลัก</span>
+              <input type="text" name="siteTitle" class="text-input" required>
+            </label>
+            <label class="field">
+              <span>ข้อความป้าย Badge</span>
+              <input type="text" name="badgeText" class="text-input" placeholder="AI OPEN HOUSE">
+            </label>
+          </div>
+          <label class="field">
+            <span>คำโปรยใต้หัวข้อ</span>
+            <textarea name="subtitle" class="text-input" rows="2"></textarea>
+          </label>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>วันจัดงาน / เทศกาล</span>
+              <input type="text" name="eventDate" class="text-input" placeholder="งานเปิดบ้านวิชาการ • 2569">
+            </label>
+            <label class="field">
+              <span>ชื่อโรงเรียน / หน่วยงาน</span>
+              <input type="text" name="schoolName" class="text-input">
+            </label>
+          </div>
+          <label class="field">
+            <span>ลิงก์รูปโลโก้ (เว้นว่างเพื่อใช้ไอคอน AI)</span>
+            <input type="text" name="logoUrl" class="text-input" placeholder="https://...">
+          </label>
+          <label class="field">
+            <span>ข้อความ Footer ด้านล่าง</span>
+            <input type="text" name="footerText" class="text-input">
+          </label>
+          <p class="form-error" id="settingsError" hidden></p>
+          <div class="modal-actions">
+            <button type="submit" class="btn-primary" id="saveSettingsBtn">บันทึกการตั้งค่าลงชีท</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Add / Edit Game Dialog -->
+  <dialog id="gameFormDialog" class="modal glass-modal" closedby="closerequest" aria-labelledby="gameFormTitle">
+    <div class="modal-head">
+      <h1 id="gameFormTitle" class="modal-title">เพิ่มเกมใหม่</h1>
+      <button type="button" class="modal-close" data-close-dialog="gameFormDialog" aria-label="ปิดฟอร์ม">✕</button>
+    </div>
+    <form id="gameForm" class="modal-body stack-form">
+      <input type="hidden" name="id">
+      <input type="hidden" name="order">
+      <div class="form-grid-title">
+        <label class="field">
+          <span>อีโมจิ/ไอคอน</span>
+          <input type="text" name="icon" class="text-input icon-field" maxlength="8" placeholder="🎮" value="🎮">
+        </label>
+        <label class="field">
+          <span>ชื่อเกม *</span>
+          <input type="text" name="title" class="text-input" required placeholder="เช่น AR Math Battle เปิดกล้อง 2 คน">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>ลิงก์ URL เกม * (รองรับ <code>./games/slug/</code> หรือ <code>https://...</code>)</span>
+        <input type="text" name="url" class="text-input" required placeholder="./games/my-game/ หรือ https://...">
+      </label>
+
+      <label class="field">
+        <span>คำอธิบายสั้นๆ</span>
+        <textarea name="description" class="text-input" rows="2" placeholder="อธิบายกติกาหรือจุดเด่นของเกม"></textarea>
+      </label>
+
+      <div class="form-grid-2">
+        <label class="field">
+          <span>หมวดหมู่ / แท็ก (คั่นด้วยจุลภาค)</span>
+          <input type="text" name="categories" class="text-input" placeholder="AI, คณิตศาสตร์, เล่น 2 คน">
+        </label>
+        <label class="field">
+          <span>ระดับชั้นที่แนะนำ</span>
+          <input type="text" name="gradeLevel" class="text-input" placeholder="เช่น ป.4 - ม.2 หรือ ทุกคน">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>ลิงก์รูปปก (URL — เว้นว่างได้ จะแสดงพื้นหลัง AI + อีโมจิแทน)</span>
+        <input type="text" name="coverUrl" class="text-input" placeholder="https://...">
+      </label>
+
+      <div class="form-grid-2">
+        <label class="field">
+          <span>สถานะเกม</span>
+          <select name="status" class="text-input">
+            <option value="active">เปิดให้เล่น (active)</option>
+            <option value="coming_soon">เร็วๆ นี้ (coming_soon)</option>
+            <option value="hidden">ซ่อนไว้ (hidden)</option>
+          </select>
+        </label>
+        <label class="checkbox-field">
+          <input type="checkbox" name="featured">
+          <span>ปักหมุดเป็นเกมไฮไลต์ (Featured)</span>
+        </label>
+      </div>
+
+      <p class="form-error" id="gameFormError" hidden></p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-close-dialog="gameFormDialog">ยกเลิก</button>
+        <button type="submit" class="btn-primary" id="saveGameBtn">บันทึกเกม</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
