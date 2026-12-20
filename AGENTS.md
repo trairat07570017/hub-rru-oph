@@ -11,4 +11,9 @@
   1. Commit with a clear message and run `git push origin main`.
   2. When changing `gas/`, also run `cd gas && clasp push -f` and `clasp deploy -i AKfycbzZg-yGvI1si1aBFBvNI5G0QbR-DYKNSECyFe7VH3OqC4JurNIIwYhJTZ2TfGYTw1Rc -d "<short message>"` so the live `/exec` URL updates in place.
 - **Internal Games:** Place self-hosted games under `/games/<slug>/` so they deploy together on GitHub Pages.
+- **School Branding (required for ALL existing and future games):** Every game and the hub MUST include **School Branding** via `/shared/branding.js`:
+  - School: `โรงเรียนรัฐราษฎร์อุปถัมภ์`
+  - Department: `กลุ่มสาระการเรียนรู้คณิตศาสตร์`
+  - Developer credit: `พัฒนาระบบโดย ครูไตรรัตน์ จันทร์มาศ`
+  - Display the school logo from Hub Settings (`logoUrl`, synced read-only from cache/`GAS_WEB_APP_URL`) and update the browser tab favicon automatically.
 - **Domain glossary & architecture:** See `CONTEXT.md` and `docs/adr/`.

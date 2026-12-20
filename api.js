@@ -1,4 +1,9 @@
 import { CONFIG } from './config.js';
+import {
+  DEFAULT_SCHOOL_LABEL,
+  DEFAULT_FOOTER_TEXT,
+  isSafeLogoUrl,
+} from './shared/branding.js';
 
 export function isBackendConfigured() {
   return Boolean(CONFIG.GAS_WEB_APP_URL && CONFIG.GAS_WEB_APP_URL.trim().startsWith('https://'));
@@ -41,10 +46,10 @@ export function normalizeData(raw) {
     siteTitle: String(raw?.settings?.siteTitle || 'Open House • AI Game Hub'),
     subtitle: String(raw?.settings?.subtitle || 'ศูนย์รวมเกมและสื่อการเรียนรู้ยุค AI'),
     eventDate: String(raw?.settings?.eventDate || ''),
-    schoolName: String(raw?.settings?.schoolName || ''),
+    schoolName: String(raw?.settings?.schoolName || DEFAULT_SCHOOL_LABEL),
     badgeText: String(raw?.settings?.badgeText || 'AI OPEN HOUSE'),
-    logoUrl: isSafeUrl(raw?.settings?.logoUrl) ? raw.settings.logoUrl.trim() : '',
-    footerText: String(raw?.settings?.footerText || ''),
+    logoUrl: isSafeLogoUrl(raw?.settings?.logoUrl) ? raw.settings.logoUrl.trim() : '',
+    footerText: String(raw?.settings?.footerText || DEFAULT_FOOTER_TEXT),
   };
 
   return {

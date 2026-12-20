@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="../../shared/branding.css">
 </head>
 <body>
   <div class="arena-root" id="arenaRoot">
@@ -126,6 +127,10 @@
           <button type="button" class="btn-start" id="startGameBtn">
             <span>▶ เริ่มเกมเลย!</span>
           </button>
+        </div>
+
+        <div style="display:flex;justify-content:center;margin-top:14px;">
+          <div id="schoolBranding"></div>
         </div>
       </div>
     </section>
@@ -322,5 +327,9 @@
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
   <script type="module" src="./game.js"></script>
+  <script type="module">
+    import { mountSchoolBranding } from '../../shared/branding.js';
+    mountSchoolBranding('#schoolBranding');
+  </script>
 </body>
 </html>

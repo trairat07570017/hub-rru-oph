@@ -1,0 +1,70 @@
+/* Shared School Branding Bar — works across Dark Neural & Light hub themes */
+.school-branding-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: rgba(241, 245, 249, 0.92);
+  font-family: 'Noto Sans Thai', 'Space Grotesk', system-ui, sans-serif;
+  backdrop-filter: blur(10px);
+  max-width: 100%;
+}
+
+.school-branding-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.24));
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  color: #7dd3fc;
+}
+
+.school-branding-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 1px;
+}
+
+.school-branding-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  line-height: 1.28;
+  min-width: 0;
+}
+
+.school-branding-org {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.school-branding-dev {
+  font-size: 0.72rem;
+  color: rgba(148, 163, 184, 0.95);
+}
+
+@media (max-width: 560px) {
+  .school-branding-bar {
+    border-radius: 16px;
+    padding: 8px 12px;
+  }
+  .school-branding-org {
+    font-size: 0.74rem;
+  }
+  .school-branding-dev {
+    font-size: 0.69rem;
+  }
+}

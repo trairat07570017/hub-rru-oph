@@ -49,6 +49,8 @@ const PACK_HEADERS = [
 ];
 
 const MAX_PACK_JSON_CHARS = 45000; // safe margin under Google Sheets 50,000 chars/cell limit
+const MAX_LOGO_DATA_URL_CHARS = 45000;
+const LOGO_DATA_URL_REGEX = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i;
 const VALID_PACK_STATUSES = ['active', 'hidden'];
 
 const VALID_STATUSES = ['active', 'coming_soon', 'hidden'];
@@ -58,10 +60,10 @@ const DEFAULT_SETTINGS = {
   siteTitle: 'Open House • AI Game Hub',
   subtitle: 'ศูนย์รวมเกมและสื่อการเรียนรู้ยุค AI — เลือกเล่นได้ทั้งหน้าบูธและสแกนผ่านมือถือ',
   eventDate: 'งานเปิดบ้านวิชาการ • 2569',
-  schoolName: 'กลุ่มสาระฯ และชมรมนวัตกรรม AI',
+  schoolName: 'โรงเรียนรัฐราษฎร์อุปถัมภ์ • กลุ่มสาระการเรียนรู้คณิตศาสตร์',
   badgeText: 'AI OPEN HOUSE',
   logoUrl: '',
-  footerText: 'สร้างสรรค์สื่อการเรียนรู้เพื่ออนาคต • Open House AI Game Hub',
+  footerText: 'โรงเรียนรัฐราษฎร์อุปถัมภ์ • กลุ่มสาระการเรียนรู้คณิตศาสตร์ • พัฒนาระบบโดย ครูไตรรัตน์ จันทร์มาศ',
 };
 
 const SEED_GAMES = [
@@ -853,8 +855,8 @@ function handleSaveSettings(input) {
     throw new Error('ข้อมูลการตั้งค่าไม่ถูกต้อง');
   }
 
-  if (input.logoUrl && !isSafeGameUrl(String(input.logoUrl).trim())) {
-    throw new Error('ลิงก์โลโก้ไม่ถูกต้อง');
+  if (input.logoUrl && !isSafeLogoUrl(String(input.logoUrl).trim())) {
+    throw new Error('โลโก้ไม่ถูกต้องหรือขนาดใหญ่เกิน 45,000 ตัวอักษร (รองรับ PNG/JPG/WebP หรือลิงก์ https://)');
   }
 
   const allowedKeys = Object.keys(DEFAULT_SETTINGS);
@@ -1056,6 +1058,13 @@ function isSafeGameUrl(url) {
   if (!url) return false;
   if (/^https?:\/\//i.test(url)) return true;
   if (/^\.{0,2}\//.test(url) && !url.startsWith('//')) return true;
+  return false;
+}
+
+function isSafeLogoUrl(url) {
+  if (!url) return false;
+  if (isSafeGameUrl(url)) return true;
+  if (url.length <= MAX_LOGO_DATA_URL_CHARS && LOGO_DATA_URL_REGEX.test(url)) return true;
   return false;
 }
 

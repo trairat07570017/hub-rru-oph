@@ -17,6 +17,14 @@ import {
   adminSaveSettings,
 } from './api.js';
 import { renderQrToCanvas } from './qr.js';
+import {
+  SCHOOL_NAME,
+  DEFAULT_SCHOOL_LABEL,
+  DEFAULT_FOOTER_TEXT,
+  isSafeLogoUrl,
+  applyFavicon,
+  compressLogoFile,
+} from './shared/branding.js';
 
 const STATUS_LABELS = {
   active: 'เปิดให้เล่น',
@@ -59,7 +67,7 @@ function cacheElements() {
     'searchInput', 'gradeFilter', 'refreshBtn', 'categoryChips',
     'noticeBanner', 'noticeText', 'featuredSection', 'featuredGrid',
     'gamesGrid', 'resultCount', 'emptyState', 'resetFilterBtn',
-    'footerText', 'footerAdminLink',
+    'footerLogo', 'footerText', 'footerAdminLink',
     'qrDialog', 'qrDialogTitle', 'qrDialogSubtitle', 'qrCanvas', 'qrError', 'qrUrlText',
     'qrMeta', 'copyQrUrlBtn', 'downloadQrBtn', 'qrLaunchBtn',
     'adminDialog', 'adminStatusPill', 'adminLoginView', 'adminSetupHint',
@@ -67,6 +75,7 @@ function cacheElements() {
     'adminWorkspaceView', 'adminRefreshBtn', 'adminLogoutBtn',
     'adminTabGames', 'adminTabSettings', 'adminGamesCount', 'addGameBtn', 'adminGameList',
     'settingsForm', 'settingsError', 'saveSettingsBtn',
+    'logoPreviewBox', 'logoFileInput', 'clearLogoBtn', 'logoUploadMeta', 'logoUrlInput',
     'gameFormDialog', 'gameFormTitle', 'gameForm', 'gameFormError', 'saveGameBtn',
     'toastRegion',
   ];
@@ -198,6 +207,12 @@ function bindEvents() {
   els.addGameBtn.addEventListener('click', () => openGameForm(null));
   els.gameForm.addEventListener('submit', handleSaveGameSubmit);
   els.settingsForm.addEventListener('submit', handleSaveSettingsSubmit);
+  els.logoFileInput.addEventListener('change', handleLogoFileSelect);
+  els.clearLogoBtn.addEventListener('click', handleClearLogo);
+  els.logoUrlInput.addEventListener('input', () => {
+    renderLogoPreview(els.logoUrlInput.value.trim());
+    setLogoMeta('กำลังใช้ลิงก์ URL / ค่าที่กรอก (อย่าลืมกดบันทึกการตั้งค่าลงชีท)', false);
+  });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -282,27 +297,53 @@ function renderSkeletons() {
 function renderSettings() {
   const s = state.settings;
   const title = s.siteTitle || 'Open House • AI Game Hub';
+  const schoolLabel = s.schoolName || DEFAULT_SCHOOL_LABEL;
+  const footerText = s.footerText || DEFAULT_FOOTER_TEXT;
   document.title = title;
   els.navTitle.textContent = title;
-  els.navSub.textContent = s.schoolName || 'ศูนย์รวมเกมและสื่อการเรียนรู้';
+  els.navSub.textContent = schoolLabel;
   els.heroTitle.textContent = title;
   els.heroSubtitle.textContent = s.subtitle || '';
   els.heroBadge.textContent = s.badgeText || 'AI OPEN HOUSE';
   els.heroDate.textContent = s.eventDate || '';
   els.heroDate.hidden = !s.eventDate;
-  els.heroSchool.textContent = s.schoolName || '';
-  els.heroSchool.closest('.stat-chip').hidden = !s.schoolName;
-  els.footerText.textContent = s.footerText || '';
+  els.heroSchool.textContent = schoolLabel;
+  els.heroSchool.closest('.stat-chip').hidden = !schoolLabel;
+  els.footerText.textContent = footerText;
 
-  // Optional logo URL
-  if (s.logoUrl && isSafeUrl(s.logoUrl)) {
+  // School logo (supports uploaded base64 Data URL or external URL) + browser favicon
+  const safeLogo = s.logoUrl && isSafeLogoUrl(s.logoUrl) ? s.logoUrl.trim() : '';
+  applyFavicon(safeLogo);
+
+  if (safeLogo) {
     const img = document.createElement('img');
-    img.src = s.logoUrl;
-    img.alt = title;
-    img.onerror = () => renderDefaultBrandIcon();
+    img.src = safeLogo;
+    img.alt = `โลโก้${SCHOOL_NAME}`;
+    img.onerror = () => {
+      renderDefaultBrandIcon();
+      renderFooterLogo('');
+      applyFavicon('');
+    };
     els.brandMark.replaceChildren(img);
+    renderFooterLogo(safeLogo);
   } else {
     renderDefaultBrandIcon();
+    renderFooterLogo('');
+  }
+}
+
+function renderFooterLogo(logoUrl) {
+  if (!els.footerLogo) return;
+  if (logoUrl && isSafeLogoUrl(logoUrl)) {
+    const img = document.createElement('img');
+    img.src = logoUrl;
+    img.alt = `โลโก้${SCHOOL_NAME}`;
+    img.onerror = () => {
+      els.footerLogo.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>`;
+    };
+    els.footerLogo.replaceChildren(img);
+  } else {
+    els.footerLogo.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>`;
   }
 }
 
@@ -977,21 +1018,82 @@ function fillSettingsForm() {
   f.badgeText.value = s.badgeText || '';
   f.subtitle.value = s.subtitle || '';
   f.eventDate.value = s.eventDate || '';
-  f.schoolName.value = s.schoolName || '';
+  f.schoolName.value = s.schoolName || DEFAULT_SCHOOL_LABEL;
   f.logoUrl.value = s.logoUrl || '';
-  f.footerText.value = s.footerText || '';
+  f.footerText.value = s.footerText || DEFAULT_FOOTER_TEXT;
+  renderLogoPreview(s.logoUrl || '');
+  setLogoMeta(
+    s.logoUrl
+      ? 'มีโลโก้ที่บันทึกไว้อยู่แล้ว — อัปโหลดใหม่หรือกดลบโลโก้ได้'
+      : 'ระบบจะย่อขนาดอัตโนมัติ (ไม่เกิน 192px) เพื่อให้เก็บใน Google Sheets ได้ทันที',
+    false
+  );
+}
+
+function renderLogoPreview(url) {
+  if (!els.logoPreviewBox) return;
+  if (url && isSafeLogoUrl(url)) {
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'ตัวอย่างโลโก้โรงเรียน';
+    img.onerror = () => {
+      els.logoPreviewBox.innerHTML = '<span class="logo-preview-empty">โหลดรูปไม่ได้</span>';
+    };
+    els.logoPreviewBox.replaceChildren(img);
+  } else {
+    els.logoPreviewBox.innerHTML = '<span class="logo-preview-empty">ไม่มีโลโก้</span>';
+  }
+}
+
+function setLogoMeta(text, isError) {
+  if (!els.logoUploadMeta) return;
+  els.logoUploadMeta.textContent = text;
+  els.logoUploadMeta.classList.toggle('is-error', Boolean(isError));
+}
+
+async function handleLogoFileSelect(e) {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+
+  setLogoMeta('กำลังย่อขนาดและเตรียมโลโก้…', false);
+  try {
+    const result = await compressLogoFile(file);
+    els.logoUrlInput.value = result.dataUrl;
+    renderLogoPreview(result.dataUrl);
+    setLogoMeta(
+      `พร้อมบันทึก! (${result.width}×${result.height}px • ${Math.round(result.length / 1000)} KB text) — กดปุ่ม "บันทึกการตั้งค่าลงชีท" ด้านล่าง`,
+      false
+    );
+  } catch (err) {
+    setLogoMeta(err.message, true);
+  }
+}
+
+function handleClearLogo() {
+  els.logoUrlInput.value = '';
+  renderLogoPreview('');
+  setLogoMeta('ลบโลโก้ออกแล้ว — กด "บันทึกการตั้งค่าลงชีท" เพื่อยืนยัน', false);
 }
 
 async function handleSaveSettingsSubmit(e) {
   e.preventDefault();
   const f = els.settingsForm.elements;
+  const logoUrl = f.logoUrl.value.trim();
+
+  if (logoUrl && !isSafeLogoUrl(logoUrl)) {
+    els.settingsError.textContent = 'โลโก้ไม่ถูกต้องหรือขนาดใหญ่เกินไป กรุณาอัปโหลดไฟล์ PNG/JPG/WebP หรือใส่ลิงก์ https://';
+    els.settingsError.hidden = false;
+    return;
+  }
+
   const settings = {
     siteTitle: f.siteTitle.value.trim(),
     badgeText: f.badgeText.value.trim(),
     subtitle: f.subtitle.value.trim(),
     eventDate: f.eventDate.value.trim(),
     schoolName: f.schoolName.value.trim(),
-    logoUrl: f.logoUrl.value.trim(),
+    logoUrl,
     footerText: f.footerText.value.trim(),
   };
 

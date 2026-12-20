@@ -17,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./shared/branding.css">
 </head>
 <body>
   <!-- Subtle Neural Background Layer -->
@@ -38,7 +39,7 @@
         </span>
         <span class="brand-text">
           <span class="brand-title" id="navTitle">Open House • AI Game Hub</span>
-          <span class="brand-sub" id="navSub">ศูนย์รวมเกมและสื่อการเรียนรู้</span>
+          <span class="brand-sub" id="navSub">โรงเรียนรัฐราษฎร์อุปถัมภ์ • กลุ่มสาระการเรียนรู้คณิตศาสตร์</span>
         </span>
       </a>
 
@@ -104,7 +105,7 @@
           <span>เร็วๆ นี้</span>
         </div>
         <div class="stat-chip" id="statSchoolChip">
-          <span id="heroSchool">กลุ่มสาระฯ และชมรมนวัตกรรม AI</span>
+          <span id="heroSchool">โรงเรียนรัฐราษฎร์อุปถัมภ์ • กลุ่มสาระการเรียนรู้คณิตศาสตร์</span>
         </div>
       </div>
     </section>
@@ -176,7 +177,10 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p id="footerText">สร้างสรรค์สื่อการเรียนรู้เพื่ออนาคต • Open House AI Game Hub</p>
+      <div class="footer-brand">
+        <span class="school-branding-logo" id="footerLogo" aria-hidden="true"></span>
+        <p id="footerText">โรงเรียนรัฐราษฎร์อุปถัมภ์ • กลุ่มสาระการเรียนรู้คณิตศาสตร์ • พัฒนาระบบโดย ครูไตรรัตน์ จันทร์มาศ</p>
+      </div>
       <button type="button" class="footer-admin-link" id="footerAdminLink">จัดการเนื้อหา (Admin)</button>
     </div>
   </footer>
@@ -281,10 +285,25 @@
               <input type="text" name="schoolName" class="text-input">
             </label>
           </div>
-          <label class="field">
-            <span>ลิงก์รูปโลโก้ (เว้นว่างเพื่อใช้ไอคอน AI)</span>
-            <input type="text" name="logoUrl" class="text-input" placeholder="https://...">
-          </label>
+          <div class="field">
+            <span>โลโก้โรงเรียน (อัปโหลดไฟล์ PNG / JPG / WebP หรือวางลิงก์ URL)</span>
+            <div class="logo-uploader">
+              <div class="logo-preview-box" id="logoPreviewBox" aria-label="ตัวอย่างโลโก้โรงเรียน">
+                <span class="logo-preview-empty">ไม่มีโลโก้</span>
+              </div>
+              <div class="logo-uploader-controls">
+                <div class="logo-uploader-btns">
+                  <label class="btn-secondary btn-sm logo-upload-label">
+                    <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                    อัปโหลดรูปโลโก้
+                  </label>
+                  <button type="button" class="btn-ghost btn-sm danger-text" id="clearLogoBtn">ลบโลโก้</button>
+                </div>
+                <p class="logo-upload-meta" id="logoUploadMeta">ระบบจะย่อขนาดอัตโนมัติ (ไม่เกิน 192px) เพื่อให้เก็บใน Google Sheets ได้ทันที</p>
+                <input type="text" name="logoUrl" id="logoUrlInput" class="text-input" placeholder="หรือวางลิงก์ URL โลโก้ เช่น https://...">
+              </div>
+            </div>
+          </div>
           <label class="field">
             <span>ข้อความ Footer ด้านล่าง</span>
             <input type="text" name="footerText" class="text-input">
