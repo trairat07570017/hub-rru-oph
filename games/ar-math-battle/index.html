@@ -112,6 +112,12 @@
               </label>
             </div>
           </div>
+
+          <!-- Fantasy Arena Theme selector -->
+          <div class="lobby-panel lobby-panel-full">
+            <label class="panel-label">4. เลือกธีมสนามประลอง (Arena Theme)</label>
+            <div class="theme-picker" id="themePicker" role="radiogroup" aria-label="ธีมสนามประลอง"></div>
+          </div>
         </div>
 
         <p class="camera-status-note" id="cameraStatusNote" hidden></p>
@@ -138,6 +144,7 @@
         </div>
 
         <div class="hud-right-cluster">
+          <button type="button" class="hud-icon-btn" id="quickThemeBtn" title="สลับธีมสนามประลอง">🎨</button>
           <button type="button" class="hud-icon-btn" id="mirrorBtn" title="สลับกระจกซ้าย-ขวา (Mirror)">⇆</button>
           <button type="button" class="hud-icon-btn" id="switchCamBtn" title="สลับกล้อง" hidden>📷</button>
           <button type="button" class="hud-icon-btn" id="skeletonBtn" title="ซ่อน/แสดงเส้นโครงร่าง AI">🦴</button>
@@ -186,22 +193,12 @@
       <!-- Bottom Battle HUD -->
       <div class="hud-bottom" id="hudBottomVersus">
         <div class="fighter-hud p1-hud">
-          <div class="turret-badge p1-turret" id="p1Turret" aria-hidden="true">
-            <svg viewBox="0 0 80 56" width="66" height="46">
-              <defs>
-                <linearGradient id="p1g" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#38bdf8"/>
-                  <stop offset="100%" stop-color="#6366f1"/>
-                </linearGradient>
-              </defs>
-              <rect x="8" y="34" width="48" height="16" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
-              <path d="M18 34 L26 16 L46 16 L52 34 Z" fill="url(#p1g)"/>
-              <rect x="44" y="21" width="30" height="8" rx="4" fill="#e0f2fe"/>
-              <circle cx="34" cy="25" r="5" fill="#fff"/>
-            </svg>
+          <div class="fighter-stage p1-stage" id="p1Turret" aria-hidden="true">
+            <div class="fighter-aura p1-aura"></div>
+            <img id="p1SpriteImg" class="fighter-sprite" src="./assets/mages_p1.png" alt="">
           </div>
           <div class="hp-wrap">
-            <div class="hp-label"><span>ผู้เล่น 1 (ซ้าย)</span><strong id="p1ScoreText">0 pts</strong></div>
+            <div class="hp-label"><span id="p1NameText">ผู้เล่น 1 (ซ้าย)</span><strong id="p1ScoreText">0 pts</strong></div>
             <div class="hp-segments" id="p1HpBar"></div>
           </div>
         </div>
@@ -210,22 +207,12 @@
 
         <div class="fighter-hud p2-hud">
           <div class="hp-wrap">
-            <div class="hp-label"><strong id="p2ScoreText">0 pts</strong><span>ผู้เล่น 2 (ขวา)</span></div>
+            <div class="hp-label"><strong id="p2ScoreText">0 pts</strong><span id="p2NameText">ผู้เล่น 2 (ขวา)</span></div>
             <div class="hp-segments hp-right" id="p2HpBar"></div>
           </div>
-          <div class="turret-badge p2-turret" id="p2Turret" aria-hidden="true">
-            <svg viewBox="0 0 80 56" width="66" height="46">
-              <defs>
-                <linearGradient id="p2g" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#ec4899"/>
-                  <stop offset="100%" stop-color="#8b5cf6"/>
-                </linearGradient>
-              </defs>
-              <rect x="24" y="34" width="48" height="16" rx="8" fill="#0f172a" stroke="#f472b6" stroke-width="2.5"/>
-              <path d="M28 34 L34 16 L54 16 L62 34 Z" fill="url(#p2g)"/>
-              <rect x="6" y="21" width="30" height="8" rx="4" fill="#fce7f3"/>
-              <circle cx="46" cy="25" r="5" fill="#fff"/>
-            </svg>
+          <div class="fighter-stage p2-stage" id="p2Turret" aria-hidden="true">
+            <div class="fighter-aura p2-aura"></div>
+            <img id="p2SpriteImg" class="fighter-sprite" src="./assets/mages_p2.png" alt="">
           </div>
         </div>
       </div>

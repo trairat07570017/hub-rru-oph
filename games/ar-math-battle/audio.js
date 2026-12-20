@@ -1,5 +1,5 @@
 /**
- * Zero-dependency Web Audio API synthesizer for AR Battle SFX
+ * Zero-dependency Web Audio API synthesizer with theme-aware fantasy SFX
  */
 export class BattleAudio {
   constructor() {
@@ -40,7 +40,7 @@ export class BattleAudio {
     osc.stop(now + duration + 0.02);
   }
 
-  _noiseBurst(duration = 0.28, gain = 0.16) {
+  _noiseBurst(duration = 0.28, gain = 0.16, startFreq = 900, endFreq = 140) {
     if (this.muted || !this.ctx) return;
     const bufferSize = Math.floor(this.ctx.sampleRate * duration);
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
@@ -52,8 +52,8 @@ export class BattleAudio {
     src.buffer = buffer;
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(900, this.ctx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(140, this.ctx.currentTime + duration);
+    filter.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), this.ctx.currentTime + duration);
 
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(gain, this.ctx.currentTime);
@@ -65,19 +65,50 @@ export class BattleAudio {
     src.start();
   }
 
-  playHoverStart() {
-    this._tone({ freq: 520, endFreq: 680, duration: 0.07, type: 'triangle', gain: 0.05 });
+  playHoverStart(themeId = 'mecha') {
+    if (themeId === 'celestial') {
+      this._tone({ freq: 880, endFreq: 1320, duration: 0.09, type: 'sine', gain: 0.045 });
+    } else if (themeId === 'mages') {
+      this._tone({ freq: 620, endFreq: 860, duration: 0.08, type: 'triangle', gain: 0.045 });
+    } else {
+      this._tone({ freq: 520, endFreq: 680, duration: 0.07, type: 'triangle', gain: 0.05 });
+    }
   }
 
   playTick() {
     this._tone({ freq: 880, duration: 0.05, type: 'sine', gain: 0.04 });
   }
 
-  playLaserHit() {
-    this._tone({ freq: 920, endFreq: 180, duration: 0.2, type: 'sawtooth', gain: 0.11 });
-    this._noiseBurst(0.3, 0.16);
-    this._tone({ freq: 523, duration: 0.1, type: 'triangle', gain: 0.09, delay: 0.06 });
-    this._tone({ freq: 784, duration: 0.16, type: 'triangle', gain: 0.1, delay: 0.14 });
+  playLaserHit(themeId = 'mecha') {
+    switch (themeId) {
+      case 'mages':
+        // Arcane thunder crack + crystalline chime
+        this._tone({ freq: 1180, endFreq: 210, duration: 0.24, type: 'sawtooth', gain: 0.09 });
+        this._noiseBurst(0.28, 0.14, 2400, 300);
+        this._tone({ freq: 659, duration: 0.18, type: 'triangle', gain: 0.08, delay: 0.05 });
+        this._tone({ freq: 988, duration: 0.22, type: 'sine', gain: 0.08, delay: 0.1 });
+        break;
+      case 'dragons':
+        // Elemental dragon roar whoosh
+        this._noiseBurst(0.45, 0.19, 1400, 120);
+        this._tone({ freq: 240, endFreq: 75, duration: 0.34, type: 'sawtooth', gain: 0.11 });
+        this._tone({ freq: 523, duration: 0.12, type: 'triangle', gain: 0.07, delay: 0.12 });
+        break;
+      case 'celestial':
+        // Shimmering starlight harp burst
+        [784, 988, 1175, 1568].forEach((f, i) => {
+          this._tone({ freq: f, duration: 0.22, type: 'sine', gain: 0.085, delay: i * 0.055 });
+        });
+        this._noiseBurst(0.18, 0.07, 3600, 1200);
+        break;
+      default:
+        // Cyber mecha plasma laser
+        this._tone({ freq: 920, endFreq: 180, duration: 0.2, type: 'sawtooth', gain: 0.11 });
+        this._noiseBurst(0.3, 0.16, 900, 140);
+        this._tone({ freq: 523, duration: 0.1, type: 'triangle', gain: 0.09, delay: 0.06 });
+        this._tone({ freq: 784, duration: 0.16, type: 'triangle', gain: 0.1, delay: 0.14 });
+        break;
+    }
   }
 
   playWrong() {

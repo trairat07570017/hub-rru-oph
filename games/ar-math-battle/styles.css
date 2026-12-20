@@ -705,8 +705,153 @@ a { color: inherit; text-decoration: none; }
   transition: transform 0.2s, filter 0.2s;
 }
 
-.turret-badge.is-hit {
-  animation: hit-flash 0.45s ease;
+/* Fantasy Arena Theme Picker */
+.theme-picker {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.55rem;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.25rem;
+  padding: 0.55rem 0.4rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: rgba(30, 41, 59, 0.55);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.theme-card:hover {
+  border-color: var(--p1);
+  transform: translateY(-2px);
+}
+
+.theme-card.active {
+  border-color: var(--p1);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--p1) 24%, transparent), color-mix(in srgb, var(--p2) 24%, transparent));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--p1) 35%, transparent);
+}
+
+.theme-thumb {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+
+.theme-thumb-random {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+}
+
+.theme-card strong { font-size: 0.8rem; line-height: 1.2; }
+.theme-card small { font-size: 0.68rem; color: var(--muted); line-height: 1.2; }
+
+@media (max-width: 760px) {
+  .theme-picker { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Fantasy Floating Fighters above Bottom HP HUD */
+.fighter-stage {
+  position: relative;
+  width: clamp(92px, 10.5vw, 134px);
+  height: 56px;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.fighter-aura {
+  position: absolute;
+  bottom: 4px;
+  width: clamp(82px, 9.5vw, 118px);
+  height: clamp(82px, 9.5vw, 118px);
+  border-radius: 50%;
+  border: 2px dashed var(--p1);
+  opacity: 0.5;
+  animation: aura-spin 11s linear infinite;
+  box-shadow: 0 0 28px var(--p1-glow);
+}
+
+.p2-aura {
+  border-color: var(--p2);
+  box-shadow: 0 0 28px var(--p2-glow);
+  animation-direction: reverse;
+}
+
+.fighter-sprite {
+  position: relative;
+  z-index: 2;
+  width: clamp(94px, 11vw, 138px);
+  height: clamp(94px, 11vw, 138px);
+  object-fit: contain;
+  margin-bottom: -2px;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+  animation: float-idle 2.8s ease-in-out infinite;
+}
+
+.p2-stage .fighter-sprite {
+  animation-delay: -1.4s;
+}
+
+.fighter-stage.is-attacking .fighter-sprite {
+  animation: attack-lunge-p1 0.36s ease;
+}
+
+.p2-stage.is-attacking .fighter-sprite {
+  animation: attack-lunge-p2 0.36s ease;
+}
+
+.fighter-stage.is-hit .fighter-sprite {
+  animation: hit-flash 0.48s ease;
+}
+
+@keyframes float-idle {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-9px) scale(1.03); }
+}
+
+@keyframes aura-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes attack-lunge-p1 {
+  0% { transform: translateX(0) scale(1); }
+  40% { transform: translateX(28px) scale(1.16); filter: brightness(1.35) drop-shadow(0 0 22px var(--p1)); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes attack-lunge-p2 {
+  0% { transform: translateX(0) scale(1); }
+  40% { transform: translateX(-28px) scale(1.16); filter: brightness(1.35) drop-shadow(0 0 22px var(--p2)); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+.arena-root.is-shaking {
+  animation: arena-shake 0.32s ease;
+}
+
+@keyframes arena-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-7px, 4px); }
+  40% { transform: translate(7px, -4px); }
+  60% { transform: translate(-5px, -3px); }
+  80% { transform: translate(5px, 3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fighter-sprite, .fighter-aura, .arena-root.is-shaking { animation: none !important; }
 }
 
 @keyframes hit-flash {
@@ -743,13 +888,13 @@ a { color: inherit; text-decoration: none; }
 }
 
 .hp-seg.is-filled-p1 {
-  background: linear-gradient(90deg, #38bdf8, #6366f1);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+  background: linear-gradient(90deg, var(--p1), #6366f1);
+  box-shadow: 0 0 12px var(--p1-glow);
 }
 
 .hp-seg.is-filled-p2 {
-  background: linear-gradient(90deg, #ec4899, #8b5cf6);
-  box-shadow: 0 0 12px rgba(244, 114, 182, 0.55);
+  background: linear-gradient(90deg, var(--p2), #8b5cf6);
+  box-shadow: 0 0 12px var(--p2-glow);
 }
 
 .vs-core {
@@ -1016,6 +1161,6 @@ dialog.modal::backdrop {
   .choice-left { left: 0.55rem; }
   .choice-right { right: 0.55rem; }
   .question-zone { max-width: 96vw; }
-  .turret-badge { display: none; }
+  .fighter-stage { display: none; }
   .vs-core { display: none; }
 }

@@ -15,8 +15,10 @@ import {
 import { BattleAudio } from './audio.js';
 import { ArenaFX } from './arena-fx.js';
 import { PoseTracker } from './tracker.js';
+import { ARENA_THEMES, THEME_ORDER, resolveTheme } from './themes.js';
 
 const PACKS_CACHE_KEY = 'openhouse_ar_packs_cache_v1';
+const THEME_STORAGE_KEY = 'openhouse_ar_theme_v1';
 const HOLD_DURATION_MS = 800;
 const WRONG_COOLDOWN_MS = 1200;
 const FEEDBACK_DURATION_MS = 1400;
@@ -31,6 +33,8 @@ const state = {
   adminPacks: [],
   selectedPackId: '',
   mode: 'versus', // 'versus' | 'coop' | 'solo'
+  selectedThemeId: 'mages', // 'mages' | 'dragons' | 'mecha' | 'celestial' | 'random'
+  activeTheme: ARENA_THEMES.mages,
   useCamera: true,
   cameraActive: false,
   showSkeleton: true,
@@ -77,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
   tracker = new PoseTracker(els.cameraVideo);
 
   window.addEventListener('resize', () => fx.resize());
+  initTheme();
   bindEvents();
   initPacks();
 });
@@ -89,7 +94,8 @@ function cacheElements() {
     'useCameraToggle', 'shuffleQuestionsToggle', 'shuffleChoicesToggle', 'cameraStatusNote',
     'startGameBtn',
     'gameHud', 'timerPill', 'timerValue', 'roundPill', 'trackingPill',
-    'mirrorBtn', 'switchCamBtn', 'skeletonBtn', 'muteBtn', 'fullscreenBtn', 'pauseBtn', 'exitToLobbyBtn',
+    'quickThemeBtn', 'mirrorBtn', 'switchCamBtn', 'skeletonBtn', 'muteBtn', 'fullscreenBtn', 'pauseBtn', 'exitToLobbyBtn',
+    'themePicker', 'p1SpriteImg', 'p2SpriteImg', 'p1NameText', 'p2NameText',
     'dataStrip', 'questionImageWrap', 'questionImage', 'promptSubjectTag', 'promptText',
     'p1Choices', 'p2Choices',
     'feedbackOverlay', 'feedbackCard', 'feedbackTitle', 'feedbackSub',
@@ -129,6 +135,7 @@ function bindEvents() {
   els.startGameBtn.addEventListener('click', startGame);
 
   // HUD controls
+  els.quickThemeBtn.addEventListener('click', cycleActiveTheme);
   els.mirrorBtn.addEventListener('click', () => {
     tracker.mirrored = !tracker.mirrored;
     els.cameraVideo.classList.toggle('is-mirrored', tracker.mirrored);
@@ -303,6 +310,12 @@ async function startGame() {
 
   audio.unlock();
   audio.playStart();
+
+  if (state.selectedThemeId === 'random') {
+    applyArenaTheme(resolveTheme('random'));
+  } else {
+    applyArenaTheme(resolveTheme(state.selectedThemeId));
+  }
 
   state.useCamera = els.useCameraToggle.checked;
   state.shuffleQuestions = els.shuffleQuestionsToggle.checked;
@@ -537,7 +550,7 @@ function submitAnswer(playerKey, choiceIdx) {
     clearInterval(state.timerInterval);
     state.phase = 'feedback';
     state.answeredCount++;
-    audio.playLaserHit();
+    audio.playLaserHit(state.activeTheme.id);
     btn?.classList.add('is-correct');
 
     if (state.mode === 'versus') {
@@ -552,7 +565,7 @@ function submitAnswer(playerKey, choiceIdx) {
       }
       fireTurretAttack(winner, loser);
       showFeedback(
-        `${winner === 'p1' ? 'ผู้เล่น 1' : 'ผู้เล่น 2'} ตอบถูก! ⚡`,
+        `${winner === 'p1' ? 'ผู้เล่น 1' : 'ผู้เล่น 2'} ตอบถูก! ${state.activeTheme.icon}`,
         state.currentQ.explanation || `คำตอบคือ: ${choice.label}`,
         false
       );
@@ -564,7 +577,16 @@ function submitAnswer(playerKey, choiceIdx) {
       state.teamScore += pts;
       const rect = btn?.getBoundingClientRect();
       if (rect) {
-        fx.spawnExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2, '#34d399', 26);
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        fx.spawnExplosion(cx, cy, state.activeTheme.p1Color, 26, state.activeTheme.projectile);
+        fx.spawnFloatingText(
+          cx,
+          cy - 24,
+          state.teamCombo >= 2 ? `COMBO ×${state.teamCombo}!` : `+${pts}`,
+          '#fde047',
+          30
+        );
       }
       showFeedback(`ยอดเยี่ยม! +${pts} คะแนน`, state.currentQ.explanation || `คำตอบคือ: ${choice.label}`, false);
     }
@@ -637,14 +659,31 @@ function fireTurretAttack(attacker, defender) {
   const arenaRect = els.arenaRoot.getBoundingClientRect();
   const f = fromEl.getBoundingClientRect();
   const t = toEl.getBoundingClientRect();
-  fx.fireBeam(
-    f.left + f.width / 2 - arenaRect.left,
-    f.top + f.height / 2 - arenaRect.top,
-    t.left + t.width / 2 - arenaRect.left,
-    t.top + t.height / 2 - arenaRect.top,
-    attacker === 'p1' ? '#38bdf8' : '#f472b6'
-  );
+  const fxColor = attacker === 'p1' ? state.activeTheme.p1Color : state.activeTheme.p2Color;
+  const startX = f.left + f.width / 2 - arenaRect.left;
+  const startY = f.top + f.height / 2 - arenaRect.top - 26;
+  const endX = t.left + t.width / 2 - arenaRect.left;
+  const endY = t.top + t.height / 2 - arenaRect.top - 26;
+
+  fromEl.classList.remove('is-attacking');
+  void fromEl.offsetWidth;
+  fromEl.classList.add('is-attacking');
+  setTimeout(() => fromEl.classList.remove('is-attacking'), 380);
+
+  fx.fireBeam(startX, startY, endX, endY, fxColor, state.activeTheme.projectile);
+  fx.spawnFloatingText(endX, endY - 46, '-1 HP', '#f87171', 34);
+  fx.spawnFloatingText(arenaRect.width / 2, arenaRect.height * 0.42, state.activeTheme.critLabel, fxColor, 30);
+
   flashTurretHit(toEl);
+  triggerScreenShake();
+}
+
+function triggerScreenShake() {
+  if (fx?.reducedMotion) return;
+  els.arenaRoot.classList.remove('is-shaking');
+  void els.arenaRoot.offsetWidth;
+  els.arenaRoot.classList.add('is-shaking');
+  setTimeout(() => els.arenaRoot.classList.remove('is-shaking'), 340);
 }
 
 function flashTurretHit(el) {
@@ -815,7 +854,7 @@ function processHandsHover(playerKey, hands, arenaRect, dt, now) {
   if (h.idx !== hitIdx) {
     h.idx = hitIdx;
     h.elapsed = 0;
-    audio.playHoverStart();
+    audio.playHoverStart(state.activeTheme.id);
   } else {
     h.elapsed += dt;
   }
@@ -867,6 +906,93 @@ function shuffle(arr) {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Fantasy Arena Theme Picker & Live Switching                                */
+/* -------------------------------------------------------------------------- */
+function initTheme() {
+  let saved = 'mages';
+  try {
+    const raw = localStorage.getItem(THEME_STORAGE_KEY);
+    if (raw === 'random' || ARENA_THEMES[raw]) saved = raw;
+  } catch { /* ignore */ }
+  state.selectedThemeId = saved;
+  applyArenaTheme(resolveTheme(saved));
+  renderThemePicker();
+}
+
+function renderThemePicker() {
+  els.themePicker.replaceChildren();
+  THEME_ORDER.forEach((id) => {
+    const theme = ARENA_THEMES[id];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `theme-card${state.selectedThemeId === id ? ' active' : ''}`;
+    btn.setAttribute('aria-checked', String(state.selectedThemeId === id));
+    const img = document.createElement('img');
+    img.className = 'theme-thumb';
+    img.src = theme.p1Sprite;
+    img.alt = theme.name;
+    const title = document.createElement('strong');
+    title.textContent = `${theme.icon} ${theme.name}`;
+    const sub = document.createElement('small');
+    sub.textContent = theme.subtitle;
+    btn.append(img, title, sub);
+    btn.addEventListener('click', () => selectTheme(id));
+    els.themePicker.appendChild(btn);
+  });
+
+  // Random card
+  const randBtn = document.createElement('button');
+  randBtn.type = 'button';
+  randBtn.className = `theme-card${state.selectedThemeId === 'random' ? ' active' : ''}`;
+  const icon = document.createElement('div');
+  icon.className = 'theme-thumb-random';
+  icon.textContent = '🎲';
+  const title = document.createElement('strong');
+  title.textContent = 'สุ่มธีม';
+  const sub = document.createElement('small');
+  sub.textContent = 'เปลี่ยนใหม่ทุกรอบ!';
+  randBtn.append(icon, title, sub);
+  randBtn.addEventListener('click', () => selectTheme('random'));
+  els.themePicker.appendChild(randBtn);
+}
+
+function selectTheme(idOrRandom) {
+  state.selectedThemeId = idOrRandom;
+  try { localStorage.setItem(THEME_STORAGE_KEY, idOrRandom); } catch { /* ignore */ }
+  applyArenaTheme(resolveTheme(idOrRandom));
+  renderThemePicker();
+}
+
+function cycleActiveTheme() {
+  const idx = THEME_ORDER.indexOf(state.activeTheme.id);
+  const nextId = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+  state.selectedThemeId = nextId;
+  try { localStorage.setItem(THEME_STORAGE_KEY, nextId); } catch { /* ignore */ }
+  applyArenaTheme(ARENA_THEMES[nextId]);
+  renderThemePicker();
+  showToast(`เปลี่ยนธีมเป็น ${ARENA_THEMES[nextId].icon} ${ARENA_THEMES[nextId].name}`);
+}
+
+function applyArenaTheme(theme) {
+  state.activeTheme = theme;
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--p1', theme.p1Color);
+  rootStyle.setProperty('--p2', theme.p2Color);
+  rootStyle.setProperty('--p1-glow', `0 0 24px ${theme.p1Glow}`);
+  rootStyle.setProperty('--p2-glow', `0 0 24px ${theme.p2Glow}`);
+
+  els.splitDivider.style.borderLeftColor = theme.dividerColor;
+  els.arenaRoot.style.backgroundImage = `${theme.bgTint}, linear-gradient(160deg, #070b18 0%, #0d1326 100%)`;
+
+  els.p1SpriteImg.src = theme.p1Sprite;
+  els.p2SpriteImg.src = theme.p2Sprite;
+  els.p1NameText.textContent = `P1 • ${theme.p1Name}`;
+  els.p2NameText.textContent = `${theme.p2Name} • P2`;
+
+  if (fx) fx.setTheme(theme);
 }
 
 /* -------------------------------------------------------------------------- */
