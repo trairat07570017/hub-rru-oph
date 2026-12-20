@@ -349,7 +349,7 @@ async function startGame() {
     await enableCameraAndModel();
   } else {
     disableCamera();
-    els.trackingPill.textContent = '🖱 โหมดคลิก / ทัช';
+    els.trackingPill.textContent = '👆 โหมดคลิก / ทัช';
   }
 
   renderHpAndScores();
@@ -372,7 +372,7 @@ async function enableCameraAndModel() {
     els.trackingPill.textContent = state.mode === 'solo' ? '✨ AR AI พร้อม (1 คน)' : '✨ AR AI พร้อม (2 คน)';
   } catch (err) {
     state.cameraActive = false;
-    els.trackingPill.textContent = '🖱 โหมดคลิก/ทัช (สำรอง)';
+    els.trackingPill.textContent = '👆 โหมดคลิก/ทัช (สำรอง)';
     showToast(`ใช้โหมดคลิก/ทัชแทน: ${err.message}`, true);
   }
 }
