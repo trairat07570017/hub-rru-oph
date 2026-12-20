@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <title>AI เป่ายิ้งฉุบดักใจ • Open House AI Game Hub</title>
+  <meta name="description" content="ดวลเป่ายิ้งฉุบกับ AI ที่เรียนรู้รูปแบบการออกมือด้วย Markov Chain เปิดกล้องจับท่ามือหรือกดเล่นได้ทันที พร้อมหลักฐาน SHA-256 ยืนยันว่า AI ไม่โกง">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="../../shared/branding.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+  <div class="spark-layer" id="sparkLayer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Utility Bar -->
+    <header class="topbar">
+      <a href="../../" class="back-hub-btn">← กลับหน้าฮับ</a>
+
+      <div class="topbar-actions">
+        <span class="privacy-pill" title="ประมวลผลและเก็บความจำบูธภายในเครื่องเท่านั้น ไม่ส่งข้อมูลออก">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span class="pill-text">ประมวลผลในเครื่อง 100%</span>
+        </span>
+
+        <button type="button" class="chip-btn is-active" id="xrayToggleBtn" aria-pressed="true" title="เปิด/ปิดมุมมองผ่าสมอง AI">
+          <span aria-hidden="true">🧠</span>
+          <span>X-Ray</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="soundToggleBtn" aria-label="เปิดหรือปิดเสียง" title="เปิด/ปิดเสียง">
+          <span id="soundIcon" aria-hidden="true">🔊</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="restartBtn" aria-label="เริ่มแมตช์ใหม่" title="เริ่มแมตช์ใหม่">
+          <span aria-hidden="true">↻</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Compact Hero Header -->
+    <section class="hero-copy">
+      <span class="hero-badge">MARKOV CHAIN • FAIR AI</span>
+      <h1>AI เป่ายิ้งฉุบดักใจ</h1>
+      <p>ยิ่งคุณเล่นซ้ำแพตเทิร์น AI ยิ่งอ่านใจแม่นขึ้น • ล็อกคำทำนายด้วย <strong>SHA-256</strong> ก่อนคุณออกมือทุกตา</p>
+    </section>
+
+    <!-- Settings Strip -->
+    <section class="controls-strip" aria-label="ตั้งค่าแมตช์">
+      <div class="control-group">
+        <span class="control-label">สมอง AI</span>
+        <div class="segmented" role="group" aria-label="AI Strategy">
+          <button type="button" class="seg-btn is-active" data-strategy="order1">Order-1</button>
+          <button type="button" class="seg-btn" data-strategy="pro">Mind Reader Pro</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">จำนวนตา</span>
+        <div class="segmented" role="group" aria-label="จำนวนรอบต่อแมตช์">
+          <button type="button" class="seg-btn" data-rounds="10">10</button>
+          <button type="button" class="seg-btn is-active" data-rounds="15">15</button>
+          <button type="button" class="seg-btn" data-rounds="25">25</button>
+          <button type="button" class="seg-btn" data-rounds="0">∞</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">ความจำ</span>
+        <div class="segmented" role="group" aria-label="Memory Scope">
+          <button type="button" class="seg-btn is-active" data-memory="fresh">เริ่มใหม่</button>
+          <button type="button" class="seg-btn" data-memory="booth">
+            ความจำบูธ
+            <span class="count-badge" id="boothCountBadge">0</span>
+          </button>
+        </div>
+        <button type="button" class="danger-link-btn" id="clearBoothBtn" hidden>ล้างความจำบูธ</button>
+      </div>
+    </section>
+
+    <!-- Main Game Layout -->
+    <main class="main-grid" id="mainGrid">
+      <!-- Left: Arena Card -->
+      <section class="glass-card arena-card" aria-label="สนามดวล">
+        <!-- Scoreboard -->
+        <div class="scoreboard">
+          <div class="score-tile score-player">
+            <span class="score-label">คุณชนะ</span>
+            <strong class="score-val" id="playerWinsVal">0</strong>
+          </div>
+          <div class="score-tile score-tie">
+            <span class="score-label">เสมอ</span>
+            <strong class="score-val" id="tiesVal">0</strong>
+          </div>
+          <div class="score-tile score-ai">
+            <span class="score-label">AI ชนะ</span>
+            <strong class="score-val" id="aiWinsVal">0</strong>
+          </div>
+          <div class="score-tile score-acc">
+            <span class="score-label">AI ทายถูก</span>
+            <strong class="score-val" id="accuracyVal">0%</strong>
+            <small class="score-sub">สุ่ม 33.3%</small>
+          </div>
+        </div>
+
+        <div class="round-bar">
+          <span class="round-pill" id="roundCounter">ตาที่ 1 / 15</span>
+          <span class="strategy-pill" id="activeStrategyPill">Markov Order-1</span>
+        </div>
+
+        <!-- Battle Stage -->
+        <div class="duel-stage">
+          <!-- Player Side -->
+          <div class="fighter-pane player-pane">
+            <div class="pane-head">
+              <span class="pane-title">มือของคุณ</span>
+              <span class="input-mode-badge" id="detectedBadge" hidden>กำลังรอท่ามือ...</span>
+            </div>
+
+            <!-- Visual Avatar (Button Mode) -->
+            <div class="move-display player-display" id="playerDisplay">
+              <span class="move-emoji" id="playerEmoji">❔</span>
+              <span class="move-name" id="playerMoveName">รอคุณออกมือ</span>
+            </div>
+
+            <!-- Live Camera Feed (Camera Mode) -->
+            <div class="camera-box" id="cameraBox" hidden>
+              <video id="cameraVideo" playsinline muted autoplay></video>
+              <canvas id="cameraCanvas"></canvas>
+              <div class="countdown-overlay" id="countdownOverlay" hidden>
+                <span class="countdown-word" id="countdownWord">เป่า</span>
+                <span class="countdown-num" id="countdownNum">3</span>
+              </div>
+              <div class="camera-hint" id="cameraHint">ชูค้อน ✊ กระดาษ ✋ หรือ กรรไกร ✌️</div>
+            </div>
+          </div>
+
+          <!-- Center Result Badge -->
+          <div class="duel-center">
+            <span class="vs-text" id="vsBadge">VS</span>
+            <span class="outcome-pill" id="outcomePill" hidden>—</span>
+          </div>
+
+          <!-- AI Sealed Prediction Card -->
+          <div class="fighter-pane ai-pane">
+            <div class="pane-head">
+              <span class="pane-title">การ์ดของ AI</span>
+              <span class="seal-pill" id="sealStatusPill">🔒 ล็อกแล้ว</span>
+            </div>
+
+            <div class="flip-scene">
+              <div class="flip-card" id="aiFlipCard">
+                <!-- Front (Sealed / Face Down) -->
+                <div class="flip-face flip-front">
+                  <div class="seal-emblem" aria-hidden="true">🔒</div>
+                  <strong class="seal-title">คำทำนายปิดผนึก</strong>
+                  <span class="seal-sub">AI เลือกไว้ก่อนคุณแล้ว</span>
+                  <code class="hash-chip" id="sealedHashChip">#----------</code>
+                </div>
+                <!-- Back (Revealed) -->
+                <div class="flip-face flip-back" id="aiRevealFace">
+                  <span class="move-emoji" id="aiEmoji">❔</span>
+                  <span class="move-name" id="aiMoveName">—</span>
+                  <span class="pred-tag" id="aiPredTag">—</span>
+                  <span class="hit-badge" id="aiHitBadge">—</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="proof-link-btn" id="openProofBtn" hidden>
+              🔍 ตรวจ Hash ว่า AI ไม่โกง
+            </button>
+          </div>
+        </div>
+
+        <!-- Last Round Explanation Toast -->
+        <div class="round-note" id="roundNote">
+          กดเลือก <strong>ค้อน / กระดาษ / กรรไกร</strong> หรือเปิดกล้องแล้วกด <strong>เป่า-ยิ้ง-ฉุบ!</strong> เพื่อเริ่มตาแรก
+        </div>
+
+        <!-- Input Controls -->
+        <div class="input-panel">
+          <div class="input-mode-row">
+            <div class="segmented segmented-sm" role="group" aria-label="วิธีออกมือ">
+              <button type="button" class="seg-btn is-active" id="modeButtonsBtn">⌨️ ปุ่มกด / คีย์บอร์ด</button>
+              <button type="button" class="seg-btn" id="modeCameraBtn">📷 เปิดกล้องจับมือ</button>
+            </div>
+            <button type="button" class="btn-shoot" id="shootCameraBtn" hidden>
+              🎬 เป่า — ยิ้ง — ฉุบ!
+            </button>
+          </div>
+
+          <p class="camera-error" id="cameraError" hidden></p>
+
+          <div class="throw-buttons" role="group" aria-label="เลือกมือที่จะออก">
+            <button type="button" class="throw-btn throw-rock" data-move="rock">
+              <span class="throw-emoji" aria-hidden="true">✊</span>
+              <span class="throw-label">ค้อน</span>
+              <kbd>1</kbd>
+            </button>
+            <button type="button" class="throw-btn throw-paper" data-move="paper">
+              <span class="throw-emoji" aria-hidden="true">✋</span>
+              <span class="throw-label">กระดาษ</span>
+              <kbd>2</kbd>
+            </button>
+            <button type="button" class="throw-btn throw-scissors" data-move="scissors">
+              <span class="throw-emoji" aria-hidden="true">✌️</span>
+              <span class="throw-label">กรรไกร</span>
+              <kbd>3</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent History Ribbon -->
+        <div class="history-strip" aria-label="ประวัติตาล่าสุด">
+          <span class="history-label">ล่าสุด:</span>
+          <div class="history-list" id="historyList">
+            <span class="history-empty">ยังไม่มีประวัติการดวล</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: X-Ray Brain Panel -->
+      <aside class="glass-card xray-card" id="xrayPanel" aria-label="X-Ray Brain">
+        <div class="xray-head">
+          <div>
+            <span class="xray-kicker">X-RAY BRAIN</span>
+            <h2>สมอง Markov Chain</h2>
+          </div>
+          <span class="sealed-guard-pill" title="คำทำนายของตาปัจจุบันจะถูกซ่อนจนกว่าคุณจะออกมือ">
+            🔒 ซ่อนตาปัจจุบัน
+          </span>
+        </div>
+
+        <!-- 3x3 Order-1 Transition Matrix -->
+        <div class="xray-block">
+          <div class="block-head">
+            <h3>ตารางเปลี่ยนผ่าน (Order-1)</h3>
+            <span class="block-sub" id="matrixTotalLabel">0 คู่ข้อมูล</span>
+          </div>
+          <p class="block-desc">อ่านว่า: หลังจากคุณออกแถวซ้าย → ตาถัดไปคุณชอบออกคอลัมน์บนกี่ %</p>
+          <div class="matrix-wrap" id="matrixContainer"></div>
+        </div>
+
+        <!-- Pro Mode Predictor Comparison -->
+        <div class="xray-block" id="proPredictorsBlock" hidden>
+          <div class="block-head">
+            <h3>ตัวทายในโหมด Pro</h3>
+            <span class="block-sub">แข่งขันเก็บคะแนนสด</span>
+          </div>
+          <div class="predictor-list" id="predictorList"></div>
+        </div>
+
+        <!-- Prediction Accuracy Chart -->
+        <div class="xray-block">
+          <div class="block-head">
+            <h3>กราฟความแม่นยำการทายใจ</h3>
+            <span class="block-sub">เทียบฐานเดาสุ่ม 33.3%</span>
+          </div>
+          <div class="chart-wrap" id="accuracyChartWrap"></div>
+        </div>
+
+        <!-- Last Revealed Reasoning -->
+        <div class="xray-block xray-reason-box">
+          <span class="reason-label">เหตุผลของตาที่เพิ่งเปิดเผย</span>
+          <p id="xrayLastReason">ยังไม่มีข้อมูล — ลองเล่นสัก 2–3 ตาแล้วดูตารางเริ่มเรียนรู้แพตเทิร์นของคุณ!</p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Footer & School Branding -->
+    <footer class="stage-footer">
+      <p>ประมวลผลทั้งหมดในเบราว์เซอร์ 100% ภาพกล้องไม่ถูกส่งออกจากเครื่อง • ความจำบูธเก็บเฉพาะในเครื่องนี้</p>
+      <div id="schoolBranding"></div>
+    </footer>
+  </div>
+
+  <!-- Sealed Prediction Cryptographic Proof Modal -->
+  <dialog class="modal-dialog" id="proofDialog" aria-labelledby="proofDialogTitle">
+    <div class="dialog-inner">
+      <header class="dialog-head">
+        <div>
+          <span class="hero-badge badge-emerald">CRYPTOGRAPHIC COMMITMENT</span>
+          <h2 id="proofDialogTitle">หลักฐานว่า AI ไม่ได้โกง</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close="proofDialog" aria-label="ปิดหน้าต่าง">✕</button>
+      </header>
+      <div class="dialog-body" id="proofDialogBody"></div>
+      <footer class="dialog-foot">
+        <button type="button" class="btn-primary btn-sm" data-close="proofDialog">เข้าใจแล้ว</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Match Summary Modal -->
+  <dialog class="modal-dialog modal-wide" id="summaryDialog" aria-labelledby="summaryDialogTitle">
+    <div class="dialog-inner">
+      <header class="dialog-head">
+        <div>
+          <span class="hero-badge" id="summaryBadge">MATCH COMPLETE</span>
+          <h2 id="summaryDialogTitle">สรุปผลการดวล</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close="summaryDialog" aria-label="ปิดหน้าต่าง">✕</button>
+      </header>
+      <div class="dialog-body" id="summaryDialogBody"></div>
+      <footer class="dialog-foot dialog-foot-split">
+        <button type="button" class="btn-secondary" id="summarySwitchStrategyBtn">ลองโหมด Mind Reader Pro</button>
+        <button type="button" class="btn-primary" id="summaryPlayAgainBtn">เล่นแมตช์ใหม่</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Confirm Clear Booth Memory Modal -->
+  <dialog class="modal-dialog" id="clearMemoryDialog" aria-labelledby="clearMemoryTitle">
+    <div class="dialog-inner">
+      <header class="dialog-head">
+        <div>
+          <span class="hero-badge badge-coral">CONFIRM RESET</span>
+          <h2 id="clearMemoryTitle">ล้างความจำสะสมทั้งบูธ?</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close="clearMemoryDialog" aria-label="ปิดหน้าต่าง">✕</button>
+      </header>
+      <div class="dialog-body">
+        <p class="confirm-copy">
+          สถิติการออกมือที่เก็บสะสมไว้ในเครื่องนี้ (<strong id="clearBoothCountText">0 ตา</strong>) จะถูกลบทั้งหมดเพื่อให้เริ่มรอบใหม่จากศูนย์ การกระทำนี้ย้อนกลับไม่ได้
+        </p>
+      </div>
+      <footer class="dialog-foot dialog-foot-split">
+        <button type="button" class="btn-secondary" data-close="clearMemoryDialog">ยกเลิก</button>
+        <button type="button" class="btn-danger" id="confirmClearBoothBtn">ยืนยันล้างความจำ</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+  <script type="module">
+    import { mountSchoolBranding } from '../../shared/branding.js';
+    mountSchoolBranding('#schoolBranding');
+  </script>
+</body>
+</html>

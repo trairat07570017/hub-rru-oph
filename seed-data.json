@@ -38,6 +38,20 @@
       "updatedAt": ""
     },
     {
+      "id": "markov-rps",
+      "title": "AI เป่ายิ้งฉุบดักใจ (Markov Chain)",
+      "url": "./games/markov-rps/",
+      "description": "ดวลเป่ายิ้งฉุบกับ AI ที่จับแพตเทิร์นคุณด้วยความน่าจะเป็น Markov Chain เปิดกล้องจับท่ามือหรือกดเล่นได้ทันที พร้อมหลักฐาน SHA-256 ยืนยันว่า AI ไม่โกง",
+      "coverUrl": "",
+      "icon": "✊",
+      "categories": ["AI", "AR เปิดกล้อง", "คณิตศาสตร์", "ตรรกะ", "มือถือ"],
+      "gradeLevel": "ทุกระดับชั้น",
+      "status": "active",
+      "featured": true,
+      "order": 3,
+      "updatedAt": ""
+    },
+    {
       "id": "ai-prompt-quest",
       "title": "AI Prompt Quest ภารกิจสั่งงานเอไอ",
       "url": "./games/ai-prompt-quest/",
@@ -48,7 +62,7 @@
       "gradeLevel": "ม.1 - ม.6",
       "status": "coming_soon",
       "featured": true,
-      "order": 3,
+      "order": 4,
       "updatedAt": ""
     },
     {
@@ -62,7 +76,7 @@
       "gradeLevel": "ทุกคน",
       "status": "active",
       "featured": false,
-      "order": 4,
+      "order": 5,
       "updatedAt": ""
     },
     {
@@ -76,7 +90,7 @@
       "gradeLevel": "ทุกคน",
       "status": "coming_soon",
       "featured": false,
-      "order": 5,
+      "order": 6,
       "updatedAt": ""
     }
   ]
