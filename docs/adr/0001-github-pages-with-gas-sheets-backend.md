@@ -16,4 +16,4 @@ status: accepted
 
 - ต้องรองรับข้อจำกัดของ GAS Web App (เช่น latency ตอน cold start, การเรียกข้ามโดเมนแบบ `Content-Type: text/plain` เพื่อเลี่ยง CORS preflight และไม่มี HTTP status code แบบละเอียด)
 - ฝั่งหน้าเว็บควรแคชข้อมูลล่าสุดไว้ชั่วคราวเพื่อให้เปิดหน้างานได้ไว และมีข้อความแจ้งเตือนชัดเจนกรณีเชื่อมต่อ backend ไม่ได้
-- การยืนยันตัวตนแอดมินเก็บ secret ไว้ใน GAS Script Properties เท่านั้น ห้ามฝังรหัสผ่านไว้ในโค้ดฝั่ง GitHub Pages
+- การยืนยันตัวตนแอดมินเก็บ `ADMIN_PASSWORD` ไว้ในแท็บ `Admin` ของ Google Sheets เท่านั้น (ไม่แสดงผ่าน `doGet` และไฟล์ Sheet ต้องเป็นส่วนตัว) ส่วน `TOKEN_SECRET` เก็บใน GAS Script Properties ห้ามฝังรหัสผ่านไว้ในโค้ดฝั่ง GitHub Pages หรือ `gas/Code.gs`

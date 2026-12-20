@@ -5,8 +5,9 @@
  * 1. สร้าง Google Sheets ใหม่ → Extensions → Apps Script
  * 2. วางโค้ดไฟล์นี้ลงใน Code.gs แล้วกด Save
  * 3. เลือกฟังก์ชัน setupSheets แล้วกด Run ครั้งแรก (อนุญาตสิทธิ์)
- *    - ดู Execution Log เพื่อเก็บรหัสผ่านแอดมินเริ่มต้น หรือเข้าไปตั้งเองที่
- *      Project Settings → Script Properties → ADMIN_PASSWORD
+ *    - ระบบจะสร้างแท็บ Games, Settings และ Admin
+ *    - เปิดแท็บ "Admin" ใน Google Sheets แล้วกรอกรหัสผ่านของคุณในช่อง value ของแถว ADMIN_PASSWORD
+ *    - รหัสผ่านถูกอ่านจากชีทเท่านั้น ไม่มีรหัสผ่านอยู่ในโค้ด
  * 4. กด Deploy → New deployment → Type: Web app
  *    - Execute as: Me
  *    - Who has access: Anyone
@@ -15,6 +16,7 @@
 
 const SHEET_GAMES = 'Games';
 const SHEET_SETTINGS = 'Settings';
+const SHEET_ADMIN = 'Admin';
 
 const GAME_HEADERS = [
   'id',
@@ -32,6 +34,7 @@ const GAME_HEADERS = [
 ];
 
 const SETTINGS_HEADERS = ['key', 'value', 'updatedAt'];
+const ADMIN_HEADERS = ['key', 'value', 'note'];
 
 const VALID_STATUSES = ['active', 'coming_soon', 'hidden'];
 const TOKEN_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
@@ -153,23 +156,32 @@ function setupSheets() {
     settingsSheet.autoResizeColumns(1, SETTINGS_HEADERS.length);
   }
 
-  // 3. Script Properties (Admin Password + HMAC Secret)
+  // 3. Admin sheet (เก็บรหัสผ่านแอดมินไว้ในชีทเท่านั้น ไม่เก็บในโค้ด)
+  let adminSheet = ss.getSheetByName(SHEET_ADMIN);
+  if (!adminSheet) {
+    adminSheet = ss.insertSheet(SHEET_ADMIN);
+  }
+  if (adminSheet.getLastRow() === 0) {
+    adminSheet.getRange(1, 1, 1, ADMIN_HEADERS.length).setValues([ADMIN_HEADERS]);
+    adminSheet.setFrozenRows(1);
+    const headerRange = adminSheet.getRange(1, 1, 1, ADMIN_HEADERS.length);
+    headerRange.setFontWeight('bold').setBackground('#0f172a').setFontColor('#f87171');
+    adminSheet.getRange(2, 1, 1, ADMIN_HEADERS.length).setValues([[
+      'ADMIN_PASSWORD',
+      '',
+      'กรอกรหัสผ่านแอดมินในช่อง B2 (ห้ามแชร์ไฟล์ Google Sheets นี้เป็นสาธารณะ)',
+    ]]);
+    adminSheet.autoResizeColumns(1, ADMIN_HEADERS.length);
+  }
+
+  // 4. Runtime HMAC secret (ไม่มีรหัสผ่านแอดมินในโค้ดหรือ Script Properties)
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('TOKEN_SECRET')) {
     props.setProperty('TOKEN_SECRET', Utilities.getUuid() + Utilities.getUuid());
   }
-  if (!props.getProperty('ADMIN_PASSWORD')) {
-    const generated = 'AI-' + Utilities.getUuid().slice(0, 8).toUpperCase();
-    props.setProperty('ADMIN_PASSWORD', generated);
-    Logger.log('====================================================');
-    Logger.log('สร้าง ADMIN_PASSWORD เริ่มต้นให้แล้ว: ' + generated);
-    Logger.log('แนะนำให้เปลี่ยนเป็นรหัสของคุณเองที่ Project Settings → Script Properties → ADMIN_PASSWORD');
-    Logger.log('====================================================');
-  } else {
-    Logger.log('พบ ADMIN_PASSWORD เดิมแล้ว (ไม่เขียนทับ)');
-  }
+  props.deleteProperty('ADMIN_PASSWORD');
 
-  Logger.log('setupSheets เสร็จสมบูรณ์!');
+  Logger.log('setupSheets เสร็จสมบูรณ์! กรุณากรอก ADMIN_PASSWORD ในแท็บ "Admin" (ช่อง B2) ของ Google Sheets');
 }
 
 /**
@@ -182,11 +194,11 @@ function doGet(e) {
     const action = (e && e.parameter && e.parameter.action) || 'public';
 
     if (action === 'health') {
-      const hasPassword = Boolean(PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD'));
+      const hasPassword = Boolean(readAdminPassword());
       return jsonResponse({
         ok: true,
         service: 'Open House AI Game Hub',
-        version: '1.0.0',
+        version: '1.1.0',
         configured: hasPassword,
         serverTime: new Date().toISOString(),
       });
@@ -296,13 +308,25 @@ function doPost(e) {
 /* Auth helpers                                                               */
 /* -------------------------------------------------------------------------- */
 
+function readAdminPassword() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_ADMIN);
+  if (!sheet) return '';
+  const values = sheet.getDataRange().getValues();
+  for (let r = 1; r < values.length; r++) {
+    const key = String(values[r][0] || '').trim();
+    if (key === 'ADMIN_PASSWORD') {
+      return String(values[r][1] !== undefined && values[r][1] !== null ? values[r][1] : '').trim();
+    }
+  }
+  return '';
+}
+
 function handleLogin(inputPassword) {
-  const props = PropertiesService.getScriptProperties();
-  const expected = props.getProperty('ADMIN_PASSWORD');
+  const expected = readAdminPassword();
   if (!expected) {
     return jsonResponse({
       ok: false,
-      error: 'ยังไม่ได้ตั้งค่า ADMIN_PASSWORD ใน Script Properties (กรุณารัน setupSheets หรือตั้งค่าเอง)',
+      error: 'ยังไม่ได้ตั้งค่า ADMIN_PASSWORD ในแท็บ "Admin" (ช่อง B2) ของ Google Sheets',
     });
   }
 

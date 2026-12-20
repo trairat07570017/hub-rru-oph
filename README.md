@@ -32,9 +32,9 @@
    - **ใช้ `clasp` (แนะนำ):** รัน `cd gas && clasp push` *(หาก token หมดอายุให้รัน `clasp login` ก่อน)*
    - **วางเอง:** เปิดโปรเจกต์ใน Apps Script → คัดลอก `gas/Code.gs` ไปวางใน `Code.gs` แล้วกด **Save**
 2. เลือกฟังก์ชัน **`setupSheets`** ที่แถบด้านบนแล้วกด **Run** (ครั้งแรกจะขอสิทธิ์เข้าถึง Sheet ให้กดอนุญาต)
-   - ระบบจะสร้างแท็บ `Games` (พร้อมตัวอย่าง 4 เกม) และ `Settings` ให้โดยอัตโนมัติ
-   - เปิดดู **Execution Log** เพื่อดู `ADMIN_PASSWORD` เริ่มต้นที่ระบบสุ่มสร้างให้
-3. *(แนะนำ)* เปลี่ยนรหัสผ่านแอดมินของคุณเองที่ **Project Settings (ไอคอนฟันเฟือง) → Script Properties → `ADMIN_PASSWORD`**
+   - ระบบจะสร้างแท็บ `Games` (พร้อมตัวอย่าง 4 เกม), `Settings`, และ `Admin` ให้โดยอัตโนมัติ
+3. เปิดแท็บ **`Admin`** ใน Google Sheets แล้วกรอกรหัสผ่านแอดมินในช่อง **`B2`** (แถว `ADMIN_PASSWORD`)
+   - *ระบบจะอ่านรหัสผ่านจากแท็บ `Admin` ในชีทเท่านั้น ไม่มีรหัสผ่านอยู่ในโค้ด*
 4. กด **Deploy → New deployment**
    - Type: **Web app**
    - Execute as: **Me**
@@ -80,5 +80,6 @@ Repository: `https://github.com/trairat07570017/hub-rru-oph` (Branch `main`, Git
 
 ## หมายเหตุความปลอดภัย
 
-- **ห้าม** ใส่รหัสผ่านแอดมินไว้ในไฟล์ฝั่ง GitHub Pages (`config.js`, `app.js` ฯลฯ) — เก็บไว้ใน GAS **Script Properties** เท่านั้น
+- **ห้าม** ใส่รหัสผ่านแอดมินไว้ในโค้ดฝั่ง GitHub Pages หรือ `gas/Code.gs` — เก็บไว้ในแท็บ `Admin` ของ Google Sheets เท่านั้น (และตั้งค่าแชร์ไฟล์ Sheet เป็น **Restricted / ส่วนตัว** ห้ามแชร์เป็นสาธารณะ)
+- `doGet` และ `Settings` จะไม่ส่งค่า `ADMIN_PASSWORD` ออกไปยังหน้าเว็บเด็ดขาด
 - หากแก้โค้ด `gas/Code.gs` ภายหลัง ต้องกด **Deploy → Manage deployments → Edit → Version: New version** เพื่อให้ Web app ใช้โค้ดล่าสุด
