@@ -47,8 +47,8 @@ export function classifyRpsLandmarks(landmarks) {
 
   const extendedCount = [indexExt, middleExt, ringExt, pinkyExt].filter(Boolean).length;
 
-  // Paper: all 4 non-thumb fingers extended (or 3 with wide spread fallback rejected for precision)
-  if (extendedCount >= 4) {
+  // Paper: 4 non-thumb fingers extended, or index+middle+ring open even if pinky angled
+  if (extendedCount >= 4 || (indexExt && middleExt && ringExt)) {
     return 'paper';
   }
   // Scissors: index + middle extended, ring + pinky curled
@@ -84,17 +84,32 @@ export class HandRpsTracker {
     if (this.landmarker) return this.landmarker;
     const vision = await import(MEDIAPIPE_ESM);
     const filesetResolver = await vision.FilesetResolver.forVisionTasks(MEDIAPIPE_WASM);
-    this.landmarker = await vision.HandLandmarker.createFromOptions(filesetResolver, {
-      baseOptions: {
-        modelAssetPath: HAND_MODEL_URL,
-        delegate: 'GPU',
-      },
-      runningMode: 'VIDEO',
-      numHands: 1,
-      minHandDetectionConfidence: 0.55,
-      minHandPresenceConfidence: 0.5,
-      minTrackingConfidence: 0.5,
-    });
+    try {
+      this.landmarker = await vision.HandLandmarker.createFromOptions(filesetResolver, {
+        baseOptions: {
+          modelAssetPath: HAND_MODEL_URL,
+          delegate: 'GPU',
+        },
+        runningMode: 'VIDEO',
+        numHands: 1,
+        minHandDetectionConfidence: 0.55,
+        minHandPresenceConfidence: 0.5,
+        minTrackingConfidence: 0.5,
+      });
+    } catch {
+      // Fallback to CPU delegate on devices/browsers without usable WebGL2 GPU delegate
+      this.landmarker = await vision.HandLandmarker.createFromOptions(filesetResolver, {
+        baseOptions: {
+          modelAssetPath: HAND_MODEL_URL,
+          delegate: 'CPU',
+        },
+        runningMode: 'VIDEO',
+        numHands: 1,
+        minHandDetectionConfidence: 0.55,
+        minHandPresenceConfidence: 0.5,
+        minTrackingConfidence: 0.5,
+      });
+    }
     return this.landmarker;
   }
 

@@ -33,6 +33,8 @@ let currentSealed = null; // Pre-locked prediction for the upcoming round
 let lastRound = null;     // Most recently resolved round
 let isBusy = false;       // True during camera countdown / flip lock
 let pendingRevealTimer = 0;
+let unlockTimer = 0;
+let matchEpoch = 0;       // Incremented on every startNewMatch() to cancel stale async flows
 
 // Elements
 const $ = (id) => document.getElementById(id);
@@ -42,8 +44,11 @@ const el = {
   xrayPanel: $('xrayPanel'),
   xrayToggleBtn: $('xrayToggleBtn'),
   soundToggleBtn: $('soundToggleBtn'),
-  soundIcon: $('soundIcon'),
+  soundIconOn: $('soundIconOn'),
+  soundIconOff: $('soundIconOff'),
   restartBtn: $('restartBtn'),
+
+  duelStage: $('duelStage'),
 
   boothCountBadge: $('boothCountBadge'),
   clearBoothBtn: $('clearBoothBtn'),
@@ -164,10 +169,11 @@ function clearBoothMemory() {
 }
 
 // Seal next prediction BEFORE player throws
-async function prepareNextSealed() {
+async function prepareNextSealed(epoch = matchEpoch) {
   const nextIndex = engine.history.length + 1;
   const pred = engine.predictNext();
   const sealed = await createSealedPrediction(pred, nextIndex);
+  if (epoch !== matchEpoch) return null;
   currentSealed = sealed;
   el.sealedHashChip.textContent = `#${sealed.shortHash}`;
   if (!lastRound) {
@@ -194,10 +200,18 @@ function resetCardFaceDown() {
 }
 
 async function startNewMatch() {
+  matchEpoch += 1;
+  const epoch = matchEpoch;
   if (pendingRevealTimer) {
     clearTimeout(pendingRevealTimer);
     pendingRevealTimer = 0;
   }
+  if (unlockTimer) {
+    clearTimeout(unlockTimer);
+    unlockTimer = 0;
+  }
+  if (el.summaryDialog.open) el.summaryDialog.close();
+  el.countdownOverlay.hidden = true;
   isBusy = false;
   lastRound = null;
   currentSealed = null;
@@ -213,6 +227,7 @@ async function startNewMatch() {
   el.playerDisplay.classList.remove('win-glow', 'lose-glow', 'tie-glow');
   el.outcomePill.hidden = true;
   el.openProofBtn.hidden = true;
+  setThrowButtonsDisabled(false);
   el.roundNote.innerHTML =
     inputMode === 'camera'
       ? 'กด <strong>เป่า — ยิ้ง — ฉุบ!</strong> เพื่อเริ่มจับท่ามือ หรือกดปุ่มด้านล่างแทนได้เลย'
@@ -221,7 +236,8 @@ async function startNewMatch() {
     'ยังไม่มีข้อมูล — ลองเล่นสัก 2–3 ตาแล้วดูตารางเปลี่ยนผ่านเริ่มเรียนรู้แพตเทิร์นของคุณ!';
 
   resetCardFaceDown();
-  await prepareNextSealed();
+  await prepareNextSealed(epoch);
+  if (epoch !== matchEpoch) return;
   sound.playSeal();
   renderAll();
 }
@@ -252,15 +268,18 @@ function spawnSparks(color = '#38bdf8', count = 16) {
 
 async function resolvePlayerThrow(playerMove) {
   if (isBusy || engine.isMatchComplete()) return;
+  const epoch = matchEpoch;
   isBusy = true;
   setThrowButtonsDisabled(true);
 
-  const sealed = currentSealed || (await prepareNextSealed());
+  const sealed = currentSealed || (await prepareNextSealed(epoch));
+  if (!sealed || epoch !== matchEpoch) return;
 
   // Snap card face-down first if previous round was showing
   if (el.aiFlipCard.classList.contains('is-flipped')) {
     resetCardFaceDown();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    if (epoch !== matchEpoch) return;
   }
 
   // Record round (updates predictor scores BEFORE updating memory)
@@ -322,7 +341,8 @@ async function resolvePlayerThrow(playerMove) {
 
   // Prepare next round commitment immediately (if match isn't done)
   if (!engine.isMatchComplete()) {
-    const nextSealed = await prepareNextSealed();
+    const nextSealed = await prepareNextSealed(epoch);
+    if (epoch !== matchEpoch || !nextSealed) return;
     el.roundNote.innerHTML =
       round.aiPredictedCorrectly
         ? `🎯 AI อ่านใจคุณถูก! (${round.reason}) • <span style="color:var(--cyan);font-family:var(--font-mono);">ล็อกตาถัดไป #${nextSealed.shortHash.slice(0, 6)}</span>`
@@ -336,6 +356,8 @@ async function resolvePlayerThrow(playerMove) {
   if (engine.isMatchComplete()) {
     const stats = engine.getStats();
     pendingRevealTimer = setTimeout(() => {
+      pendingRevealTimer = 0;
+      if (epoch !== matchEpoch) return;
       sound.playMatchEnd(stats.matchWinner);
       openSummaryDialog();
     }, 850);
@@ -343,21 +365,25 @@ async function resolvePlayerThrow(playerMove) {
     setThrowButtonsDisabled(true);
   } else {
     // Short breathing window so animation stays crisp
-    setTimeout(() => {
+    unlockTimer = setTimeout(() => {
+      unlockTimer = 0;
+      if (epoch !== matchEpoch) return;
       isBusy = false;
       setThrowButtonsDisabled(false);
-    }, 260);
+    }, 240);
   }
 }
 
 // Camera Mode Countdown ("เป่า — ยิ้ง — ฉุบ!")
 async function runCameraCountdown() {
   if (isBusy || engine.isMatchComplete()) return;
+  const epoch = matchEpoch;
   isBusy = true;
   setThrowButtonsDisabled(true);
 
   if (!currentSealed) {
-    await prepareNextSealed();
+    const sealed = await prepareNextSealed(epoch);
+    if (!sealed || epoch !== matchEpoch) return;
   }
   resetCardFaceDown();
   el.outcomePill.hidden = true;
@@ -371,6 +397,10 @@ async function runCameraCountdown() {
   ];
 
   for (const s of steps) {
+    if (epoch !== matchEpoch || inputMode !== 'camera') {
+      el.countdownOverlay.hidden = true;
+      return;
+    }
     el.countdownWord.textContent = s.word;
     el.countdownNum.textContent = s.num;
     el.countdownNum.style.animation = 'none';
@@ -378,6 +408,11 @@ async function runCameraCountdown() {
     el.countdownNum.style.animation = '';
     sound.playTick(s.step);
     await new Promise((r) => setTimeout(r, s.ms));
+  }
+
+  if (epoch !== matchEpoch || inputMode !== 'camera') {
+    el.countdownOverlay.hidden = true;
+    return;
   }
 
   sound.playShoot();
@@ -389,12 +424,17 @@ async function runCameraCountdown() {
   if (!captured) {
     const deadline = Date.now() + 900;
     while (!captured && Date.now() < deadline) {
+      if (epoch !== matchEpoch || inputMode !== 'camera') {
+        el.countdownOverlay.hidden = true;
+        return;
+      }
       await new Promise((r) => setTimeout(r, 80));
       captured = latestStableGesture;
     }
   }
 
   el.countdownOverlay.hidden = true;
+  if (epoch !== matchEpoch) return;
   isBusy = false;
 
   if (captured) {
@@ -418,6 +458,7 @@ async function switchInputMode(mode) {
       inputMode = 'camera';
       el.playerDisplay.hidden = true;
       el.cameraBox.hidden = false;
+      el.duelStage.classList.add('is-camera');
       el.detectedBadge.hidden = false;
       el.shootCameraBtn.hidden = false;
       el.modeCameraBtn.classList.add('is-active');
@@ -440,6 +481,7 @@ async function switchInputMode(mode) {
     inputMode = 'buttons';
     el.playerDisplay.hidden = false;
     el.cameraBox.hidden = true;
+    el.duelStage.classList.remove('is-camera');
     el.detectedBadge.hidden = true;
     el.shootCameraBtn.hidden = true;
     el.modeButtonsBtn.classList.add('is-active');
@@ -573,7 +615,7 @@ function buildAccuracySvg(series) {
   if (series.length === 0) {
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟความแม่นยำการทายใจ">
       ${grid}${baseline}
-      <text x="${padL + plotW / 2}" y="${padT + plotH / 2 + 6}" text-anchor="middle" font-size="11" fill="#64748b">เริ่มเล่นเพื่อดูกราฟการเรียนรู้ของ AI</text>
+      <text x="${padL + plotW / 2}" y="${padT + 28}" text-anchor="middle" font-size="11" fill="#94a3b8">เริ่มเล่นเพื่อดูกราฟการเรียนรู้ของ AI</text>
     </svg>`;
   }
 
@@ -584,6 +626,9 @@ function buildAccuracySvg(series) {
   const last = series[series.length - 1];
   const lastX = xOf(series.length - 1);
   const lastY = yOf(last.accuracy);
+  const labelAnchor = series.length === 1 ? 'start' : lastX > W - padR - 26 ? 'end' : 'middle';
+  const labelX = series.length === 1 ? lastX + 10 : lastX;
+  const labelY = lastY < padT + 14 ? lastY + 14 : lastY - 8;
 
   const dots = series
     .map((d, i) => {
@@ -597,9 +642,9 @@ function buildAccuracySvg(series) {
     ${grid}${baseline}
     <polyline fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/>
     ${dots}
-    <text x="${lastX.toFixed(1)}" y="${Math.max(11, lastY - 8).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#38bdf8" font-family="JetBrains Mono, monospace">${last.accuracy}%</text>
+    <text x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${labelAnchor}" font-size="10" font-weight="700" fill="#38bdf8" font-family="JetBrains Mono, monospace">${last.accuracy}%</text>
     <text x="${padL}" y="${H - 5}" font-size="9" fill="#64748b" font-family="JetBrains Mono, monospace">ตา 1</text>
-    <text x="${W - padR}" y="${H - 5}" text-anchor="end" font-size="9" fill="#64748b" font-family="JetBrains Mono, monospace">ตา ${series.length}</text>
+    ${series.length > 1 ? `<text x="${W - padR}" y="${H - 5}" text-anchor="end" font-size="9" fill="#64748b" font-family="JetBrains Mono, monospace">ตา ${series.length}</text>` : ''}
   </svg>`;
 }
 
@@ -746,7 +791,8 @@ el.xrayToggleBtn.addEventListener('click', () => {
 
 el.soundToggleBtn.addEventListener('click', () => {
   sound.muted = !sound.muted;
-  el.soundIcon.textContent = sound.muted ? '🔇' : '🔊';
+  el.soundIconOn.hidden = sound.muted;
+  el.soundIconOff.hidden = !sound.muted;
 });
 
 el.restartBtn.addEventListener('click', () => startNewMatch());

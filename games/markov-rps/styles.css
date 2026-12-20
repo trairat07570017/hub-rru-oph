@@ -105,10 +105,10 @@ html, body {
   z-index: 1;
   width: min(1160px, 100%);
   margin: 0 auto;
-  padding: 14px 16px 32px;
+  padding: 10px 16px 26px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 /* Topbar */
@@ -235,9 +235,9 @@ html, body {
 }
 
 .hero-copy h1 {
-  margin: 8px 0 4px;
+  margin: 6px 0 2px;
   font-family: var(--font-display);
-  font-size: clamp(1.65rem, 4vw, 2.35rem);
+  font-size: clamp(1.5rem, 3.6vw, 2.05rem);
   font-weight: 800;
   line-height: 1.15;
   background: var(--grad-main);
@@ -249,7 +249,7 @@ html, body {
 .hero-copy p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.92rem;
+  font-size: 0.86rem;
 }
 .hero-copy strong {
   color: var(--text);
@@ -263,9 +263,9 @@ html, body {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px 16px;
-  padding: 10px 14px;
-  border-radius: 18px;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  border-radius: 16px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   backdrop-filter: blur(16px);
@@ -368,8 +368,8 @@ html, body {
 .glass-card {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 24px;
-  padding: 18px;
+  border-radius: 22px;
+  padding: 14px 16px;
   box-shadow: var(--shadow-card);
   backdrop-filter: blur(18px);
 }
@@ -450,14 +450,15 @@ html, body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 12px;
-  align-items: center;
-  margin-top: 14px;
+  align-items: start;
+  margin-top: 12px;
 }
 
 .fighter-pane {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
+  min-width: 0;
 }
 
 .pane-head {
@@ -465,11 +466,21 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  min-height: 24px;
+  flex-wrap: nowrap;
 }
 .pane-title {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.proof-btn-slot {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .input-mode-badge,
@@ -490,8 +501,8 @@ html, body {
 }
 
 .move-display {
-  height: 196px;
-  border-radius: 20px;
+  height: 174px;
+  border-radius: 18px;
   background: var(--bg-slot);
   border: 1px solid rgba(148, 163, 184, 0.22);
   display: flex;
@@ -529,8 +540,8 @@ html, body {
 /* Camera Box */
 .camera-box {
   position: relative;
-  height: 196px;
-  border-radius: 20px;
+  height: 174px;
+  border-radius: 18px;
   overflow: hidden;
   background: #04070e;
   border: 1px solid rgba(56, 189, 248, 0.38);
@@ -603,7 +614,8 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 66px;
+  min-width: 64px;
+  padding-top: 90px;
 }
 
 .vs-text {
@@ -637,33 +649,37 @@ html, body {
 
 /* 3D Sealed Prediction Flip Card */
 .flip-scene {
+  -webkit-perspective: 1000px;
   perspective: 1000px;
-  height: 196px;
+  height: 174px;
 }
 
 .flip-card {
   position: relative;
   width: 100%;
   height: 100%;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .flip-card.is-flipped {
+  -webkit-transform: rotateY(180deg);
   transform: rotateY(180deg);
 }
 
 .flip-face {
   position: absolute;
   inset: 0;
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  border-radius: 20px;
+  border-radius: 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding: 12px;
   text-align: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .flip-front {
@@ -701,6 +717,7 @@ html, body {
 }
 
 .flip-back {
+  -webkit-transform: rotateY(180deg);
   transform: rotateY(180deg);
   background: var(--bg-slot);
   border: 1px solid rgba(148, 163, 184, 0.28);
@@ -757,15 +774,15 @@ html, body {
 
 /* Round Note */
 .round-note {
-  margin-top: 12px;
-  padding: 10px 14px;
+  margin-top: 8px;
+  padding: 8px 12px;
   border-radius: 14px;
   background: rgba(30, 41, 59, 0.56);
   border: 1px solid rgba(148, 163, 184, 0.16);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: #e2e8f0;
   text-align: center;
-  min-height: 44px;
+  min-height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -775,10 +792,10 @@ html, body {
 
 /* Input Panel */
 .input-panel {
-  margin-top: 14px;
+  margin-top: 10px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .input-mode-row {
@@ -828,9 +845,9 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 14px 8px;
-  border-radius: 18px;
+  gap: 3px;
+  padding: 10px 8px;
+  border-radius: 16px;
   border: 1px solid rgba(148, 163, 184, 0.24);
   background: linear-gradient(180deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.94));
   color: #fff;
@@ -1345,27 +1362,50 @@ html, body {
 }
 
 @media (max-width: 600px) {
-  .app-shell { padding: 12px 12px 26px; }
+  .app-shell { padding: 10px 12px 26px; }
   .pill-text { display: none; }
-  .glass-card { padding: 14px; border-radius: 20px; }
+  .glass-card { padding: 13px; border-radius: 20px; }
   .duel-stage {
     gap: 8px;
   }
+  .duel-stage.is-camera {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .duel-stage.is-camera .duel-center {
+    padding-top: 0;
+    flex-direction: row;
+    min-width: 0;
+  }
+  .duel-stage.is-camera .camera-box {
+    height: 220px;
+  }
+  .pane-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-height: 40px;
+  }
+  .seal-pill,
+  .input-mode-badge {
+    font-size: 0.64rem;
+    padding: 2px 7px;
+  }
   .duel-center {
-    min-width: 48px;
+    min-width: 44px;
+    padding-top: 98px;
   }
   .move-display,
   .camera-box,
   .flip-scene {
-    height: 168px;
+    height: 162px;
   }
-  .move-emoji { font-size: 2.75rem; }
+  .move-emoji { font-size: 2.6rem; }
   .throw-btn { padding: 12px 6px; }
-  .throw-emoji { font-size: 1.85rem; }
+  .throw-emoji { font-size: 1.8rem; }
   .scoreboard {
     gap: 6px;
   }
-  .score-val { font-size: 1.18rem; }
+  .score-val { font-size: 1.16rem; }
   .summary-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
